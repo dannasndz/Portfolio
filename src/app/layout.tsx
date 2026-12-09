@@ -1,5 +1,5 @@
 import "./globals.css";
-import { Playfair_Display } from "next/font/google";
+import { Playfair_Display, Instrument_Sans } from "next/font/google";
 import { ThemeProvider } from "../components/ThemeProvider";
 import Footer from "./(components)/Footer";
 import Navbar from "./(components)/Navbar";
@@ -8,7 +8,14 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-playfair",
   style: ["normal", "italic"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "500", "600", "700", "800", "900"],
+});
+
+const instrument = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument",
+  style: ["normal", "italic"],
+  weight: ["400", "500", "600", "700"],
 });
 
 import type { Metadata } from "next";
@@ -41,7 +48,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" suppressHydrationWarning className={playfair.variable}>
+    <html
+      lang="es"
+      suppressHydrationWarning
+      className={`${playfair.variable} ${instrument.variable}`}
+    >
       <body className="antialiased transition-colors duration-300">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <Navbar />
