@@ -166,8 +166,18 @@ main {
   transform-origin: top center;
 }
 
+@keyframes plant-sway {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.6deg); }
+}
+.plant-sway {
+  animation: plant-sway 4.6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sway,
+  .plant-sway,
   .floaty,
   .twinkle,
   .flutter,

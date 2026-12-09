@@ -6,27 +6,45 @@ import MonoLabel from '@/components/MonoLabel'
 import StatusChip from '@/components/StatusChip'
 import Reveal from '@/components/Reveal'
 import Flower from '@/components/Flower'
+import GalleryModal from '@/components/GalleryModal'
 import Image from 'next/image'
 import { useTheme } from 'next-themes'
-import { useSyncExternalStore } from 'react'
+import { useCallback, useState, useSyncExternalStore } from 'react'
+import { galleryEvents, type GalleryEvent } from '@/data/gallery'
 
 const subscribe = () => () => {};
 const useMounted = () => useSyncExternalStore(subscribe, () => true, () => false);
 
-const galleryItems = [
-    { image: '/img1.jpeg', text: 'ICPC' },
-    { image: '/img2.jpeg', text: 'Coder Bloom' },
-    { image: '/img3.jpeg', text: '1er Lugar - NASA Space Apps Challenge' },
-    { image: '/img4.jpeg', text: 'SheShips' },
-    { image: '/img5.jpeg', text: '1er Lugar - Coder Bloom' },
-]
+const galleryItems = galleryEvents.map((event) => ({
+    image: event.image,
+    text: event.result ? `${event.title} · ${event.result}` : event.title,
+}))
 
 const skills = ["Análisis & diseño", "React", "Next.js", "TypeScript", "UX / UI", "Figma"]
 
-const highlights = [
+type Highlight = {
+    title: string;
+    org?: string;
+    meta?: string;
+    text?: string;
+    items?: string[];
+};
+
+const highlights: Highlight[] = [
     {
-        title: "Análisis & diseño de software",
-        text: "Más de un año traduciendo necesidades en sistemas claros, mantenibles y pensados para crecer.",
+        title: "Ingeniería en Software y Tecnologías Emergentes",
+        org: "Universidad Autónoma de Baja California",
+        meta: "Egresada · ago. 2022 – may. 2026 · Ensenada, B.C., México",
+    },
+    {
+        title: "Analista de Sistemas",
+        org: "Universidad Autónoma de Baja California",
+        meta: "Contrato de prácticas · feb. 2025 – may. 2026 · 1 año 4 meses · Ensenada, B.C., México · Híbrido",
+        items: [
+            "Levantamiento y análisis de requerimientos funcionales para el desarrollo de sistemas institucionales.",
+            "Diseño de prototipos de alta fidelidad y diagramas UML para definir flujos de usuario.",
+            "Elaboración de documentación técnica para asegurar la trazabilidad y mantenimiento.",
+        ],
     },
     {
         title: "Hackatones & competencias",
@@ -55,6 +73,12 @@ export default function More() {
     const { resolvedTheme } = useTheme()
     const mounted = useMounted()
     const galleryTextColor = mounted && resolvedTheme === 'dark' ? '#f0a3b8' : '#c2185b'
+    const [selectedEvent, setSelectedEvent] = useState<GalleryEvent | null>(null)
+
+    const handleItemClick = useCallback((index: number) => {
+        setSelectedEvent(galleryEvents[index] ?? null)
+    }, [])
+    const handleClose = useCallback(() => setSelectedEvent(null), [])
 
     return (
         <section
@@ -76,8 +100,8 @@ export default function More() {
             <Flower className="twinkle pointer-events-none absolute right-8 top-24 z-0 h-8 w-8 text-primary/50" />
 
             <div className="relative mx-auto max-w-6xl">
-                <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
-                    <div className="lg:col-span-5">
+                <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-14">
+                    <div className="lg:col-span-7">
                         <Reveal>
                             <MonoLabel className="mb-5">Sobre mí</MonoLabel>
 
@@ -93,12 +117,19 @@ export default function More() {
                             </h2>
 
                             <p className="mt-6 max-w-md text-[0.92rem] leading-relaxed text-foreground/60 sm:text-base">
-                                Cuento con <strong className="font-semibold text-foreground">más de un año</strong> de
-                                experiencia en <strong className="font-semibold text-foreground">análisis y diseño de
-                                software</strong>, desarrollando sistemas web y móviles. He participado en{" "}
-                                <strong className="font-semibold text-foreground">hackatones</strong> y{" "}
-                                <strong className="font-semibold text-primary">competencias de programación</strong>,
-                                lo que ha fortalecido mi pensamiento lógico y mi capacidad de resolver problemas complejos.
+                                <strong className="font-semibold text-foreground">Ingeniera en Software</strong> con{" "}
+                                <strong className="font-semibold text-foreground">más de un año de experiencia</strong> en
+                                análisis y diseño, he desarrollado sistemas web y móviles{" "}
+                                <strong className="font-semibold text-foreground">end-to-end</strong>. Y lo que más me
+                                gusta de mi carrera es entender cómo piensan y qué necesitan las personas que usan un
+                                sistema, es por eso que también tengo un gran interés en la{" "}
+                                <strong className="font-semibold text-primary">evaluación de usabilidad</strong>.
+                            </p>
+                            <p className="mt-4 max-w-md text-[0.92rem] leading-relaxed text-foreground/60 sm:text-base">
+                                Fuera del trabajo, me encanta participar en{" "}
+                                <strong className="font-semibold text-foreground">hackatones y concursos de programación
+                                competitiva</strong>: son un buen reto para resolver problemas complejos y seguir
+                                aprendiendo.
                             </p>
 
                             <div className="mt-8 flex flex-wrap gap-2">
@@ -114,35 +145,81 @@ export default function More() {
                         </Reveal>
                     </div>
 
-                    <div className="lg:col-span-7">
-                        <Reveal delay={0.12}>
-                            <WindowFrame
-                                title="Trayectoria"
-                                right={<StatusChip tone="lilac">en curso</StatusChip>}
-                                bodyClassName="divide-y divide-line/70"
-                            >
-                                {highlights.map((item, i) => (
-                                    <div
-                                        key={item.title}
-                                        className="group flex gap-5 px-5 py-6 transition-colors duration-200 hover:bg-foreground/[0.02] sm:gap-7 sm:px-6"
-                                    >
-                                        <span className="font-serif text-2xl font-medium italic text-primary/40 transition-colors duration-300 group-hover:text-primary">
-                                            0{i + 1}
-                                        </span>
-                                        <div>
-                                            <h3 className="text-base font-bold tracking-tight text-foreground sm:text-lg">
-                                                {item.title}
-                                            </h3>
-                                            <p className="mt-2 text-[0.88rem] leading-relaxed text-foreground/55 sm:text-[0.92rem]">
-                                                {item.text}
-                                            </p>
-                                        </div>
+                    <div className="lg:col-span-5">
+                        <Reveal delay={0.1}>
+                            <div className="relative mx-auto w-full max-w-sm">
+                                <div
+                                    aria-hidden="true"
+                                    className="absolute -inset-2 rotate-[-1.5deg] rounded-[2.25rem] bg-secondary/40"
+                                />
+                                <div className="relative rounded-[2rem] bg-surface p-2 shadow-[0_30px_70px_-40px_rgba(42,28,34,0.5)]">
+                                    <div className="overflow-hidden rounded-[1.6rem]">
+                                        <Image
+                                            src="/me.jpeg"
+                                            alt="Danna Sandez"
+                                            width={480}
+                                            height={560}
+                                            className="h-[24rem] w-full object-cover object-top sm:h-[28rem]"
+                                        />
                                     </div>
-                                ))}
-                            </WindowFrame>
+                                    <div className="flex items-center justify-between px-3 py-3">
+                                        <span className="font-serif text-sm italic text-foreground/70">
+                                            Mi jardín digital
+                                        </span>
+                                        <span className="flex items-center gap-1.5 text-[0.55rem] font-semibold uppercase tracking-[0.18em] text-primary">
+                                            <Flower className="h-3 w-3" />
+                                            En flor
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
                         </Reveal>
                     </div>
                 </div>
+
+                <Reveal className="mt-12" delay={0.12}>
+                    <WindowFrame
+                        title="Trayectoria"
+                        right={<StatusChip tone="lilac">en curso</StatusChip>}
+                        bodyClassName="divide-y divide-line/70"
+                    >
+                        {highlights.map((item) => (
+                            <div
+                                key={item.title}
+                                className="group flex gap-5 px-5 py-6 transition-colors duration-200 hover:bg-foreground/[0.02] sm:gap-7 sm:px-6"
+                            >
+                                <Flower className="mt-0.5 h-5 w-5 shrink-0 text-primary/50 transition-colors duration-300 group-hover:text-primary" />
+                                <div>
+                                    <h3 className="text-base font-bold tracking-tight text-foreground sm:text-lg">
+                                        {item.title}
+                                    </h3>
+                                    {item.org && (
+                                        <p className="mt-0.5 text-[0.82rem] font-semibold text-foreground/70">
+                                            {item.org}
+                                        </p>
+                                    )}
+                                    {item.meta && (
+                                        <p className="mt-1 text-[0.68rem] font-medium uppercase tracking-[0.1em] text-foreground/40">
+                                            {item.meta}
+                                        </p>
+                                    )}
+                                    {item.text && (
+                                        <p className="mt-2 text-[0.88rem] leading-relaxed text-foreground/55 sm:text-[0.92rem]">
+                                            {item.text}
+                                        </p>
+                                    )}
+                                    {item.items && (
+                                        <ul className="mt-2 list-disc space-y-1 pl-4 text-[0.85rem] leading-relaxed text-foreground/55 marker:text-primary/60">
+                                            {item.items.map((bullet) => (
+                                                <li key={bullet}>{bullet}</li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </WindowFrame>
+                </Reveal>
             </div>
 
             <Reveal className="relative mx-auto mt-16 max-w-6xl sm:mt-20" delay={0.1}>
@@ -163,10 +240,13 @@ export default function More() {
                             scrollEase={0.05}
                             scrollSpeed={2}
                             font="italic 600 28px Playfair Display"
+                            onItemClick={handleItemClick}
                         />
                     </div>
                 </WindowFrame>
             </Reveal>
+
+            <GalleryModal event={selectedEvent} onClose={handleClose} />
         </section>
     )
 }
