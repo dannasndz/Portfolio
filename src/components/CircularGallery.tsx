@@ -559,6 +559,7 @@ class App {
   }
 
   onTouchDown(e: MouseEvent | TouchEvent) {
+    if (!this.container.contains(e.target as Node)) return;
     this.isDown = true;
     this.scroll.position = this.scroll.current;
     const mouse = e as MouseEvent;
@@ -611,6 +612,7 @@ class App {
   }
 
   onWheel(e: Event) {
+    if (!this.container.contains(e.target as Node)) return;
     const wheelEvent = e as WheelEvent;
     const delta = wheelEvent.deltaY || (wheelEvent as any).wheelDelta || (wheelEvent as any).detail;
     this.scroll.target += (delta > 0 ? this.scrollSpeed : -this.scrollSpeed) * 0.2;

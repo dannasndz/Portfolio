@@ -12,11 +12,14 @@ import Meadow from "@/components/Meadow";
 import Pollinators from "@/components/Pollinators";
 import ProjectArch from "@/components/ProjectArch";
 import { cn } from "@/lib/utils";
-import { projects } from "@/data/projects";
+import { useLang, useT } from "@/lib/i18n";
+import { projects, projectsEn } from "@/data/projects";
 
 const handleAnimationComplete = () => {};
 
 export default function Projects() {
+    const tr = useT();
+    const lang = useLang();
     const vineRef = useRef<HTMLDivElement>(null);
     const { scrollYProgress } = useScroll({
         target: vineRef,
@@ -50,10 +53,10 @@ export default function Projects() {
             <div className="relative mx-auto max-w-5xl">
                 <div className="mb-14 flex flex-col gap-6 border-b border-line pb-10 lg:flex-row lg:items-end lg:justify-between">
                     <Reveal>
-                        <MonoLabel className="mb-5">Proyectos</MonoLabel>
-                        <h2 className="text-[2.2rem] font-black leading-[1.02] tracking-tight text-foreground sm:text-[3rem] md:text-[3.6rem] lg:text-[4rem]">
+                        <MonoLabel className="mb-5">{tr("Projects", "Proyectos")}</MonoLabel>
+                        <h2 key={lang} className="text-[2.2rem] font-black leading-[1.02] tracking-tight text-foreground sm:text-[3rem] md:text-[3.6rem] lg:text-[4rem]">
                             <SplitText
-                                text="Sistemas que"
+                                text={tr("Systems that", "Sistemas que")}
                                 className="text-foreground"
                                 tag="span"
                                 delay={45}
@@ -69,7 +72,7 @@ export default function Projects() {
                             />
                             <br />
                             <SplitText
-                                text="cobran vida."
+                                text={tr("come alive.", "cobran vida.")}
                                 className="font-serif font-medium italic text-primary"
                                 tag="span"
                                 delay={45}
@@ -88,8 +91,10 @@ export default function Projects() {
 
                     <Reveal delay={0.15}>
                         <p className="max-w-sm text-[0.92rem] leading-relaxed text-foreground/55 lg:text-right">
-                            Una enredadera de proyectos que he cultivado, del análisis
-                            inicial al detalle de interfaz.
+                            {tr(
+                                "A vine of projects I have grown, from initial analysis to interface detail.",
+                                "Una enredadera de proyectos que he cultivado, del análisis inicial al detalle de interfaz."
+                            )}
                         </p>
                     </Reveal>
                 </div>
@@ -119,6 +124,7 @@ export default function Projects() {
                     <ol className="relative space-y-14 lg:space-y-20">
                         {projects.map((project, i) => {
                             const isLeft = i % 2 === 0;
+                            const copy = lang === "en" ? { ...project, ...projectsEn[project.slug] } : project;
                             return (
                                 <li
                                     key={project.slug}
@@ -146,7 +152,7 @@ export default function Projects() {
                                         )}
                                     >
                                         <Reveal delay={(i % 2) * 0.08}>
-                                            <ProjectArch project={project} index={i} />
+                                            <ProjectArch project={project} title={copy.title} index={i} />
                                         </Reveal>
                                     </div>
 
@@ -161,28 +167,28 @@ export default function Projects() {
                                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                                                     <span className="inline-flex items-center gap-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-foreground/45">
                                                         <Flower className="h-3 w-3 text-primary/60" />
-                                                        {project.category}
+                                                        {copy.category}
                                                     </span>
                                                     <span className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-foreground/30">
-                                                        {project.year}
+                                                        {copy.year}
                                                     </span>
-                                                    {project.highlight && (
+                                                    {copy.highlight && (
                                                         <span className="inline-flex items-center gap-1 rounded-md border border-accent/50 bg-accent/10 px-2 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.12em] text-foreground">
                                                             <Flower className="h-3 w-3" />
-                                                            {project.highlight}
+                                                            {copy.highlight}
                                                         </span>
                                                     )}
                                                 </div>
 
                                                 <h3 className="mt-3 font-serif text-3xl font-medium italic text-foreground sm:text-4xl">
-                                                    {project.title}
+                                                    {copy.title}
                                                 </h3>
                                                 <p className="mt-3 text-[0.92rem] leading-relaxed text-foreground/60">
-                                                    {project.description}
+                                                    {copy.description}
                                                 </p>
 
                                                 <div className="mt-4 flex flex-wrap gap-1.5">
-                                                    {project.stack.map((tech) => (
+                                                    {copy.stack.map((tech) => (
                                                         <span
                                                             key={tech}
                                                             className="rounded-full border border-secondary/25 bg-surface/45 px-2.5 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.08em] text-foreground/60"
@@ -193,16 +199,16 @@ export default function Projects() {
                                                 </div>
 
                                                 <p className="mt-4 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-foreground/45">
-                                                    {project.role}
+                                                    {copy.role}
                                                 </p>
 
                                                 <Link
-                                                    href={project.href}
+                                                    href={copy.href}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     className="mt-5 inline-flex items-center gap-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-primary transition-colors duration-200 hover:text-secondary"
                                                 >
-                                                    Ver proyecto
+                                                    {tr("View project", "Ver proyecto")}
                                                     <span aria-hidden="true">↗</span>
                                                 </Link>
                                             </div>
@@ -221,7 +227,7 @@ export default function Projects() {
                         rel="noreferrer"
                         className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-background/60 px-6 py-3 text-[0.85rem] font-semibold text-primary transition-colors duration-200 hover:border-primary/60 hover:bg-primary/5"
                     >
-                        Ver más en GitHub
+                        {tr("See more on GitHub", "Ver más en GitHub")}
                         <span aria-hidden="true">→</span>
                     </Link>
                 </Reveal>

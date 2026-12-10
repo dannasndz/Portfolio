@@ -23,22 +23,22 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Danna Sandez | Portfolio",
   description:
-    "Ingeniera en software enfocada en frontend, apasionada por crear experiencias digitales increíbles.",
+    "Software engineer focused on frontend, passionate about creating incredible digital experiences.",
   metadataBase: new URL("https://nanna.dev"),
   openGraph: {
     title: "Danna Sandez | Portfolio",
     description:
-      "Ingeniera en software enfocada en frontend, apasionada por crear experiencias digitales increíbles.",
+      "Software engineer focused on frontend, passionate about creating incredible digital experiences.",
     url: "https://nanna.dev",
     siteName: "Danna Sandez",
-    locale: "es_MX",
+    locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "Danna Sandez | Portfolio",
     description:
-      "Ingeniera en software enfocada en frontend, apasionada por crear experiencias digitales increíbles.",
+      "Software engineer focused on frontend, passionate about creating incredible digital experiences.",
   },
 };
 
@@ -49,12 +49,12 @@ export default function RootLayout({
 }) {
   return (
     <html
-      lang="es"
+      lang="en"
       suppressHydrationWarning
       className={`${playfair.variable} ${instrument.variable}`}
     >
       <body className="antialiased transition-colors duration-300">
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <Navbar />
           <main id="main-content">{children}</main>
           <Footer />

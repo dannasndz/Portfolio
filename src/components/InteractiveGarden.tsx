@@ -21,6 +21,7 @@ import {
     parseFlowers,
     subscribe,
 } from "@/lib/gardenStore";
+import { useT } from "@/lib/i18n";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -45,6 +46,7 @@ const pollen = [
 ];
 
 export default function InteractiveGarden() {
+    const tr = useT();
     const [lastPlanted, setLastPlanted] = useState<string | null>(null);
     const [phase, setPhase] = useState<"idle" | "sweeping">("idle");
     const reduceMotion = useReducedMotion();
@@ -109,7 +111,7 @@ export default function InteractiveGarden() {
         <div>
             <div className="mb-4">
                 <h3 className="font-serif text-xl italic text-foreground sm:text-2xl">
-                    Jardín de flores
+                    {tr("Flower garden", "Jardín de flores")}
                 </h3>
             </div>
 
@@ -194,7 +196,7 @@ export default function InteractiveGarden() {
                     <div className="rounded-xl border border-line bg-surface/90 px-3.5 py-2 shadow-[0_12px_30px_-22px_rgba(42,28,34,0.5)] backdrop-blur">
                         <p className="flex items-center gap-2 font-serif text-[0.8rem] italic text-foreground/70">
                             <Flower className="h-3.5 w-3.5 shrink-0 text-primary/70" />
-                            Toca la tierra para plantar una flor
+                            {tr("Tap the soil to plant a flower", "Toca la tierra para plantar una flor")}
                         </p>
                     </div>
                 </div>
@@ -285,7 +287,7 @@ export default function InteractiveGarden() {
                     aria-busy={phase !== "idle"}
                     className="cursor-pointer rounded-full border border-line px-4 py-2.5 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-foreground/45 transition-colors duration-200 hover:border-primary/40 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line disabled:hover:text-foreground/45"
                 >
-                    {phase === "idle" ? "Limpiar jardín" : "Limpiando…"}
+                    {phase === "idle" ? tr("Clear garden", "Limpiar jardín") : tr("Clearing…", "Limpiando…")}
                 </button>
             </div>
         </div>

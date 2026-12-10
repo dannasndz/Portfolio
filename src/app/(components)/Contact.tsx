@@ -1,11 +1,15 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import MonoLabel from "@/components/MonoLabel";
 import Reveal from "@/components/Reveal";
 import Sparkles from "@/components/Sparkles";
 import Flower from "@/components/Flower";
+import { useT } from "@/lib/i18n";
 
 export default function Contact() {
+    const tr = useT();
     return (
         <section
             id="contact"
@@ -31,20 +35,23 @@ export default function Contact() {
                     <Flower className="pointer-events-none absolute -bottom-6 right-10 h-16 w-16 text-primary/15" />
 
                     <div className="flex justify-center">
-                        <MonoLabel>Hablemos</MonoLabel>
+                        <MonoLabel>{tr("Let's talk", "Hablemos")}</MonoLabel>
                     </div>
 
                     <h2 className="mt-6 text-[2rem] font-black leading-[1.08] tracking-tight text-foreground sm:text-[3rem] md:text-[3.5rem] lg:text-[4rem]">
-                        ¿Tienes una idea o proyecto
+                        {tr("Do you have an idea or project", "¿Tienes una idea o proyecto")}
                         <br />
                         <span className="font-serif font-medium italic text-glam">
-                            en mente
+                            {tr("in mind", "en mente")}
                         </span>
                         ?
                     </h2>
 
                     <p className="mx-auto mt-5 max-w-md text-[0.95rem] leading-relaxed text-foreground/60 sm:mt-6 sm:text-lg">
-                        Me encantaría trabajar en ello. Conversemos y hagamos que cobre vida.
+                        {tr(
+                            "I would love to work on it. Let's talk and bring it to life.",
+                            "Me encantaría trabajar en ello. Conversemos y hagamos que cobre vida."
+                        )}
                     </p>
 
                     <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:mt-12 sm:flex-row sm:gap-3">
@@ -58,7 +65,7 @@ export default function Contact() {
                                 <path d="M3 4a2 2 0 0 0-2 2v1.161l8.441 4.221a1.25 1.25 0 0 0 1.118 0L19 7.162V6a2 2 0 0 0-2-2H3Z" />
                                 <path d="m19 8.839-7.77 3.885a2.75 2.75 0 0 1-2.46 0L1 8.839V14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.839Z" />
                             </svg>
-                            Enviar correo
+                            {tr("Send email", "Enviar correo")}
                         </Link>
 
                         <Link
@@ -91,7 +98,7 @@ export default function Contact() {
                             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/60" />
                             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
                         </span>
-                        Disponible para colaborar
+                        {tr("Available to collaborate", "Disponible para colaborar")}
                     </p>
                 </div>
             </Reveal>

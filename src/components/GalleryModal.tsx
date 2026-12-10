@@ -1,22 +1,35 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import Flower from "./Flower";
-import type { GalleryEvent } from "@/data/gallery";
+import { galleryEn, type GalleryEvent } from "@/data/gallery";
+import { useLang, useT } from "@/lib/i18n";
+
+const subscribe = () => () => {};
+const useMounted = () => useSyncExternalStore(subscribe, () => true, () => false);
 
 interface GalleryModalProps {
     event: GalleryEvent | null;
     onClose: () => void;
 }
 
-export default function GalleryModal({ event, onClose }: GalleryModalProps) {
+export default function GalleryModal({ event: baseEvent, onClose }: GalleryModalProps) {
     const closeRef = useRef<HTMLButtonElement>(null);
+    const mounted = useMounted();
+    const lang = useLang();
+    const tr = useT();
+    const event = baseEvent
+        ? lang === "en"
+            ? { ...baseEvent, ...galleryEn[baseEvent.id] }
+            : baseEvent
+        : null;
 
     useEffect(() => {
-        if (!event) return;
+        if (!baseEvent) return;
         closeRef.current?.focus();
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") onClose();
@@ -28,9 +41,11 @@ export default function GalleryModal({ event, onClose }: GalleryModalProps) {
             document.removeEventListener("keydown", onKey);
             document.body.style.overflow = previous;
         };
-    }, [event, onClose]);
+    }, [baseEvent, onClose]);
 
-    return (
+    if (!mounted) return null;
+
+    return createPortal(
         <AnimatePresence>
             {event && (
                 <motion.div
@@ -55,13 +70,13 @@ export default function GalleryModal({ event, onClose }: GalleryModalProps) {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 16, scale: 0.98 }}
                         transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative w-full max-w-lg overflow-hidden rounded-[2rem] border border-line/80 bg-surface shadow-[0_50px_120px_-40px_rgba(42,28,34,0.5)]"
+                        className="relative flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-[2rem] border border-line/80 bg-surface shadow-[0_50px_120px_-40px_rgba(42,28,34,0.5)]"
                     >
                         <button
                             ref={closeRef}
                             type="button"
                             onClick={onClose}
-                            aria-label="Cerrar"
+                            aria-label={tr("Close", "Cerrar")}
                             className="absolute right-4 top-4 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-line bg-background/80 text-foreground/60 backdrop-blur transition-colors duration-200 hover:border-primary/50 hover:text-primary"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
@@ -69,17 +84,17 @@ export default function GalleryModal({ event, onClose }: GalleryModalProps) {
                             </svg>
                         </button>
 
-                        <div className="max-h-[88vh] overflow-y-auto">
-                            <div className="relative aspect-[16/10] w-full">
-                                <Image
-                                    src={event.image}
-                                    alt={event.title}
-                                    fill
-                                    sizes="(max-width: 1024px) 100vw, 32rem"
-                                    className="object-cover"
-                                />
-                            </div>
+                        <div className="relative aspect-[16/10] w-full shrink-0">
+                            <Image
+                                src={event.image}
+                                alt={event.title}
+                                fill
+                                sizes="(max-width: 1024px) 100vw, 32rem"
+                                className="object-cover"
+                            />
+                        </div>
 
+                        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
                             <div className="relative px-7 py-6">
                                 <Flower className="pointer-events-none absolute -right-3 -top-3 h-16 w-16 text-primary/10" />
 
@@ -99,7 +114,7 @@ export default function GalleryModal({ event, onClose }: GalleryModalProps) {
                                 <p className="mt-1 text-[0.78rem] font-semibold uppercase tracking-[0.12em] text-primary/80">
                                     {event.subtitle}
                                 </p>
-                                <p className="mt-3 text-[0.92rem] leading-relaxed text-foreground/60">
+                                <p className="mt-3 break-words text-[0.92rem] leading-relaxed text-foreground/60">
                                     {event.description}
                                 </p>
 
@@ -108,7 +123,7 @@ export default function GalleryModal({ event, onClose }: GalleryModalProps) {
                                         {event.role && (
                                             <div>
                                                 <dt className="text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-foreground/40">
-                                                    Participación
+                                                    {tr("Role", "Participación")}
                                                 </dt>
                                                 <dd className="mt-1 text-[0.85rem] text-foreground/70">
                                                     {event.role}
@@ -118,7 +133,7 @@ export default function GalleryModal({ event, onClose }: GalleryModalProps) {
                                         {event.date && (
                                             <div>
                                                 <dt className="text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-foreground/40">
-                                                    Fecha
+                                                    {tr("Date", "Fecha")}
                                                 </dt>
                                                 <dd className="mt-1 text-[0.85rem] text-foreground/70">
                                                     {event.date}
@@ -128,7 +143,7 @@ export default function GalleryModal({ event, onClose }: GalleryModalProps) {
                                         {event.result && (
                                             <div>
                                                 <dt className="text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-foreground/40">
-                                                    Resultado
+                                                    {tr("Result", "Resultado")}
                                                 </dt>
                                                 <dd className="mt-1 text-[0.85rem] font-semibold text-primary">
                                                     {event.result}
@@ -146,23 +161,18 @@ export default function GalleryModal({ event, onClose }: GalleryModalProps) {
                                             rel="noreferrer"
                                             className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-[0.85rem] font-semibold text-background shadow-[0_16px_34px_-18px_var(--color-primary)] transition-colors duration-200 hover:bg-secondary"
                                         >
-                                            Ver más
+                                            {tr("See more", "Ver más")}
                                             <span aria-hidden="true">↗</span>
                                         </Link>
                                     )}
-                                    <button
-                                        type="button"
-                                        onClick={onClose}
-                                        className="inline-flex cursor-pointer items-center justify-center rounded-full border border-line px-6 py-3 text-[0.85rem] font-semibold text-foreground/60 transition-colors duration-200 hover:border-primary/40 hover:text-primary"
-                                    >
-                                        Cerrar
-                                    </button>
+                                   
                                 </div>
                             </div>
                         </div>
                     </motion.div>
                 </motion.div>
             )}
-        </AnimatePresence>
+        </AnimatePresence>,
+        document.body
     );
 }

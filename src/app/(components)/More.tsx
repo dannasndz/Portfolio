@@ -9,18 +9,12 @@ import Flower from '@/components/Flower'
 import GalleryModal from '@/components/GalleryModal'
 import Image from 'next/image'
 import { useTheme } from 'next-themes'
-import { useCallback, useState, useSyncExternalStore } from 'react'
-import { galleryEvents, type GalleryEvent } from '@/data/gallery'
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
+import { galleryEvents, galleryEn, type GalleryEvent } from '@/data/gallery'
+import { useLang, useT, type Lang } from '@/lib/i18n'
 
 const subscribe = () => () => {};
 const useMounted = () => useSyncExternalStore(subscribe, () => true, () => false);
-
-const galleryItems = galleryEvents.map((event) => ({
-    image: event.image,
-    text: event.result ? `${event.title} · ${event.result}` : event.title,
-}))
-
-const skills = ["Análisis & diseño", "React", "Next.js", "TypeScript", "UX / UI", "Figma"]
 
 type Highlight = {
     title: string;
@@ -30,31 +24,44 @@ type Highlight = {
     items?: string[];
 };
 
-const highlights: Highlight[] = [
-    {
-        title: "Ingeniería en Software y Tecnologías Emergentes",
-        org: "Universidad Autónoma de Baja California",
-        meta: "Egresada · ago. 2022 – may. 2026 · Ensenada, B.C., México",
-    },
-    {
-        title: "Analista de Sistemas",
-        org: "Universidad Autónoma de Baja California",
-        meta: "Contrato de prácticas · feb. 2025 – may. 2026 · 1 año 4 meses · Ensenada, B.C., México · Híbrido",
-        items: [
-            "Levantamiento y análisis de requerimientos funcionales para el desarrollo de sistemas institucionales.",
-            "Diseño de prototipos de alta fidelidad y diagramas UML para definir flujos de usuario.",
-            "Elaboración de documentación técnica para asegurar la trazabilidad y mantenimiento.",
-        ],
-    },
-    {
-        title: "Hackatones & competencias",
-        text: "Primeros lugares en NASA Space Apps Challenge y Coder Bloom, donde el trabajo en equipo importa tanto como el código.",
-    },
-    {
-        title: "Frontend con intención",
-        text: "Interfaces accesibles, cuidadas al detalle y centradas en las personas que las usan.",
-    },
-]
+const highlights: Record<Lang, Highlight[]> = {
+    en: [
+        {
+            title: "Software Engineering and Emerging Technologies",
+            org: "Universidad Autónoma de Baja California",
+            meta: "Graduate · Aug 2022 – May 2026 · Ensenada, B.C., Mexico",
+        },
+        {
+            title: "Systems Analyst",
+            org: "Universidad Autónoma de Baja California",
+            meta: "Internship contract · Feb 2025 – May 2026 · 1 yr 4 mo · Ensenada, B.C., Mexico · Hybrid",
+            items: [
+                "Gathering and analysis of functional requirements for the development of institutional systems.",
+                "High-fidelity prototypes and UML diagrams to define user flows.",
+                "Technical documentation to ensure traceability and maintenance.",
+            ],
+        },
+       
+    ],
+    es: [
+        {
+            title: "Ingeniería en Software y Tecnologías Emergentes",
+            org: "Universidad Autónoma de Baja California",
+            meta: "Egresada · ago. 2022 – may. 2026 · Ensenada, B.C., México",
+        },
+        {
+            title: "Analista de Sistemas",
+            org: "Universidad Autónoma de Baja California",
+            meta: "Contrato de prácticas · feb. 2025 – may. 2026 · 1 año 4 meses · Ensenada, B.C., México · Híbrido",
+            items: [
+                "Levantamiento y análisis de requerimientos funcionales para el desarrollo de sistemas institucionales.",
+                "Diseño de prototipos de alta fidelidad y diagramas UML para definir flujos de usuario.",
+                "Elaboración de documentación técnica para asegurar la trazabilidad y mantenimiento.",
+            ],
+        },
+       
+    ],
+}
 
 const splitProps = {
     tag: "span" as const,
@@ -72,8 +79,33 @@ const splitProps = {
 export default function More() {
     const { resolvedTheme } = useTheme()
     const mounted = useMounted()
+    const tr = useT()
+    const lang = useLang()
     const galleryTextColor = mounted && resolvedTheme === 'dark' ? '#f0a3b8' : '#c2185b'
     const [selectedEvent, setSelectedEvent] = useState<GalleryEvent | null>(null)
+
+    const skills = [
+        tr("Analysis & design", "Análisis & diseño"),
+        "React",
+        "Next.js",
+        "TypeScript",
+        "UX / UI",
+        "Figma",
+    ]
+
+    const galleryItems = useMemo(
+        () =>
+            galleryEvents.map((event) => {
+                const localized = lang === "en" ? { ...event, ...galleryEn[event.id] } : event
+                return {
+                    image: event.image,
+                    text: localized.result
+                        ? `${localized.title} · ${localized.result}`
+                        : localized.title,
+                }
+            }),
+        [lang]
+    )
 
     const handleItemClick = useCallback((index: number) => {
         setSelectedEvent(galleryEvents[index] ?? null)
@@ -95,6 +127,7 @@ export default function More() {
                 aria-hidden="true"
                 width={1007}
                 height={977}
+                loading="eager"
                 className="pointer-events-none absolute -right-14 top-16 z-0 w-[34vw] max-w-[320px] opacity-[0.08]"
             />
             <Flower className="twinkle pointer-events-none absolute right-8 top-24 z-0 h-8 w-8 text-primary/50" />
@@ -103,10 +136,10 @@ export default function More() {
                 <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-14">
                     <div className="lg:col-span-7">
                         <Reveal>
-                            <MonoLabel className="mb-5">Sobre mí</MonoLabel>
+                            <MonoLabel className="mb-5">{tr("About me", "Sobre mí")}</MonoLabel>
 
-                            <h2 className="text-[2.2rem] font-black leading-[1.02] tracking-tight text-foreground sm:text-[3rem] md:text-[3.6rem] lg:text-[3.4rem]">
-                                <SplitText text="Hola, soy" className="text-foreground" {...splitProps} />
+                            <h2 key={lang} className="text-[2.2rem] font-black leading-[1.02] tracking-tight text-foreground sm:text-[3rem] md:text-[3.6rem] lg:text-[3.4rem]">
+                                <SplitText text={tr("Hi, I'm", "Hola, soy")} className="text-foreground" {...splitProps} />
                                 <br />
                                 <SplitText
                                     text="Danna"
@@ -117,19 +150,18 @@ export default function More() {
                             </h2>
 
                             <p className="mt-6 max-w-md text-[0.92rem] leading-relaxed text-foreground/60 sm:text-base">
-                                <strong className="font-semibold text-foreground">Ingeniera en Software</strong> con{" "}
-                                <strong className="font-semibold text-foreground">más de un año de experiencia</strong> en
-                                análisis y diseño, he desarrollado sistemas web y móviles{" "}
-                                <strong className="font-semibold text-foreground">end-to-end</strong>. Y lo que más me
-                                gusta de mi carrera es entender cómo piensan y qué necesitan las personas que usan un
-                                sistema, es por eso que también tengo un gran interés en la{" "}
-                                <strong className="font-semibold text-primary">evaluación de usabilidad</strong>.
+                                <strong className="font-semibold text-foreground">{tr("Software Engineer", "Ingeniera en Software")}</strong>{" "}
+                                {tr("with", "con")}{" "}
+                                <strong className="font-semibold text-foreground">{tr("over a year of experience", "más de un año de experiencia")}</strong>{" "}
+                                {tr("in analysis and design, I have developed web and mobile systems", "en análisis y diseño, he desarrollado sistemas web y móviles")}{" "}
+                                <strong className="font-semibold text-foreground">end-to-end</strong>.{" "}
+                                {tr("What I enjoy most about my career is understanding how people think and what they need when using a system, which is why I also have a strong interest in", "Y lo que más me gusta de mi carrera es entender cómo piensan y qué necesitan las personas que usan un sistema, es por eso que también tengo un gran interés en")}{" "}
+                                <strong className="font-semibold text-primary">{tr("usability evaluation", "evaluación de usabilidad")}</strong>.
                             </p>
                             <p className="mt-4 max-w-md text-[0.92rem] leading-relaxed text-foreground/60 sm:text-base">
-                                Fuera del trabajo, me encanta participar en{" "}
-                                <strong className="font-semibold text-foreground">hackatones y concursos de programación
-                                competitiva</strong>: son un buen reto para resolver problemas complejos y seguir
-                                aprendiendo.
+                                {tr("Outside of work, I love participating in", "Fuera del trabajo, me encanta participar en")}{" "}
+                                <strong className="font-semibold text-foreground">{tr("hackathons and competitive programming contests", "hackatones y concursos de programación competitiva")}</strong>
+                                {tr(": they are a great challenge for solving complex problems and keep learning.", ": son un buen reto para resolver problemas complejos y seguir aprendiendo.")}
                             </p>
 
                             <div className="mt-8 flex flex-wrap gap-2">
@@ -155,21 +187,13 @@ export default function More() {
                                 <div className="relative rounded-[2rem] bg-surface p-2 shadow-[0_30px_70px_-40px_rgba(42,28,34,0.5)]">
                                     <div className="overflow-hidden rounded-[1.6rem]">
                                         <Image
-                                            src="/me.jpeg"
+                                            src="/me-2026.jpeg"
                                             alt="Danna Sandez"
                                             width={480}
                                             height={560}
+                                            loading="eager"
                                             className="h-[24rem] w-full object-cover object-top sm:h-[28rem]"
                                         />
-                                    </div>
-                                    <div className="flex items-center justify-between px-3 py-3">
-                                        <span className="font-serif text-sm italic text-foreground/70">
-                                            Mi jardín digital
-                                        </span>
-                                        <span className="flex items-center gap-1.5 text-[0.55rem] font-semibold uppercase tracking-[0.18em] text-primary">
-                                            <Flower className="h-3 w-3" />
-                                            En flor
-                                        </span>
                                     </div>
                                 </div>
                             </div>
@@ -179,11 +203,11 @@ export default function More() {
 
                 <Reveal className="mt-12" delay={0.12}>
                     <WindowFrame
-                        title="Trayectoria"
-                        right={<StatusChip tone="lilac">en curso</StatusChip>}
+                        title={tr("Career", "Trayectoria")}
+                        right={<StatusChip tone="lilac">{tr("ongoing", "en curso")}</StatusChip>}
                         bodyClassName="divide-y divide-line/70"
                     >
-                        {highlights.map((item) => (
+                        {highlights[lang].map((item) => (
                             <div
                                 key={item.title}
                                 className="group flex gap-5 px-5 py-6 transition-colors duration-200 hover:bg-foreground/[0.02] sm:gap-7 sm:px-6"
@@ -224,10 +248,10 @@ export default function More() {
 
             <Reveal className="relative mx-auto mt-16 max-w-6xl sm:mt-20" delay={0.1}>
                 <WindowFrame
-                    title="Galería"
+                    title={tr("Gallery", "Galería")}
                     right={
                         <span className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-foreground/40">
-                            desliza para explorar
+                            {tr("drag to explore", "desliza para explorar")}
                         </span>
                     }
                 >

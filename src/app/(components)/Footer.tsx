@@ -1,14 +1,23 @@
+"use client";
+
 import Link from "next/link";
 import Flower from "@/components/Flower";
+import { useT } from "@/lib/i18n";
 
 const navItems = [
-    { label: "Proyectos", href: "#projects" },
-    { label: "Sobre mí", href: "#about" },
-    { label: "Contacto", href: "#contact" },
+    { href: "#projects", sectionId: "projects" },
+    { href: "#about", sectionId: "about" },
+    { href: "#contact", sectionId: "contact" },
 ];
 
 export default function Footer() {
     const year = new Date().getFullYear();
+    const tr = useT();
+    const labels: Record<string, string> = {
+        projects: tr("Projects", "Proyectos"),
+        about: tr("About", "Sobre mí"),
+        contact: tr("Contact", "Contacto"),
+    };
 
     return (
         <footer className="border-t border-line bg-background transition-colors duration-300">
@@ -33,7 +42,7 @@ export default function Footer() {
                                 href={item.href}
                                 className="text-[0.82rem] font-medium text-foreground/55 transition-colors duration-200 hover:text-primary"
                             >
-                                {item.label}
+                                {labels[item.sectionId]}
                             </Link>
                         ))}
                     </nav>
@@ -64,11 +73,12 @@ export default function Footer() {
 
                 <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-line pt-6 text-[0.75rem] text-foreground/40 sm:flex-row sm:items-center">
                     <p>
-                        © {year} Danna Sandez · Hecho con{" "}
-                        <span className="font-serif italic text-primary">dedicación</span> y mucho café.
+                        © {year} Danna Sandez · {tr("Made with", "Hecho con")}{" "}
+                        <span className="font-serif italic text-primary">{tr("dedication", "dedicación")}</span>
+                        {tr(" and lots of coffee.", " y mucho café.")}
                     </p>
                     <p className="text-[0.66rem] font-semibold uppercase tracking-[0.2em]">
-                        Baja California · Remoto
+                        {tr("Baja California · Remote", "Baja California · Remoto")}
                     </p>
                 </div>
             </div>

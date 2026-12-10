@@ -4,17 +4,31 @@ import Link from "next/link";
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "motion/react";
 import ThemeToggle from "@/components/ThemeButton";
+import LanguageToggle from "@/components/LanguageToggle";
 import Flower from "@/components/Flower";
+import { useLang, useT } from "@/lib/i18n";
 
 const navItems = [
-    { label: "Proyectos", href: "#projects", sectionId: "projects" },
-    { label: "Sobre mí", href: "#about", sectionId: "about" },
-    { label: "Contacto", href: "#contact", sectionId: "contact" },
+    { href: "#projects", sectionId: "projects" },
+    { href: "#about", sectionId: "about" },
+    { href: "#contact", sectionId: "contact" },
 ];
 
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false);
     const [activeSection, setActiveSection] = useState<string>("");
+    const lang = useLang();
+    const tr = useT();
+
+    const labels: Record<string, string> = {
+        projects: tr("Projects", "Proyectos"),
+        about: tr("About", "Sobre mí"),
+        contact: tr("Contact", "Contacto"),
+    };
+
+    useEffect(() => {
+        document.documentElement.lang = lang;
+    }, [lang]);
 
     useEffect(() => {
         const handleResize = () => {
@@ -78,7 +92,7 @@ export default function Navbar() {
                             Danna Sandez
                         </span>
                         <span className="mt-1 hidden text-[0.55rem] font-semibold uppercase tracking-[0.24em] text-foreground/40 sm:block">
-                            Software & diseño
+                            {tr("Software & design", "Software & diseño")}
                         </span>
                     </span>
                 </Link>
@@ -97,7 +111,7 @@ export default function Navbar() {
                                         : "text-foreground/60 hover:text-foreground"
                                 }`}
                             >
-                                {item.label}
+                                {labels[item.sectionId]}
                                 <span
                                     className={`absolute inset-x-4 -bottom-0.5 h-px origin-left rounded-full bg-primary transition-transform duration-300 ${
                                         isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
@@ -109,12 +123,13 @@ export default function Navbar() {
                 </div>
 
                 <div className="hidden items-center gap-2 md:flex">
+                    <LanguageToggle />
                     <a
                         href="/cv.pdf"
                         download
                         className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-neon px-4 py-2 text-[0.78rem] font-semibold text-background shadow-[0_10px_24px_-14px_var(--color-primary)] transition-transform duration-200 hover:-translate-y-0.5"
                     >
-                        Descargar CV
+                        CV
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
                             <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
                             <path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" />
@@ -127,7 +142,7 @@ export default function Navbar() {
                     type="button"
                     onClick={() => setIsOpen(!isOpen)}
                     className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-line text-foreground transition-colors duration-200 hover:border-primary/50 hover:text-primary md:hidden"
-                    aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
+                    aria-label={isOpen ? tr("Close menu", "Cerrar menú") : tr("Open menu", "Abrir menú")}
                     aria-expanded={isOpen}
                 >
                     <div className="flex w-4 flex-col items-center gap-[5px]">
@@ -158,7 +173,7 @@ export default function Navbar() {
                                         : "text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground"
                                 }`}
                             >
-                                {item.label}
+                                {labels[item.sectionId]}
                             </Link>
                         );
                     })}
@@ -168,10 +183,11 @@ export default function Navbar() {
                             download
                             className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-neon px-4 py-2 text-[0.78rem] font-semibold text-background"
                         >
-                            Descargar CV
+                            CV
                             <span aria-hidden="true">↓</span>
                         </a>
                         <ThemeToggle />
+                        <LanguageToggle />
                     </div>
                 </div>
             </div>

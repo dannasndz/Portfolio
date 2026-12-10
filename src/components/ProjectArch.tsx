@@ -23,9 +23,10 @@ const spots = [
 interface ProjectArchProps {
     project: Project;
     index: number;
+    title?: string;
 }
 
-export default function ProjectArch({ project, index }: ProjectArchProps) {
+export default function ProjectArch({ project, index, title }: ProjectArchProps) {
     const botanicalRotate = index % 2 === 0 ? "-rotate-3" : "rotate-3";
 
     return (
@@ -38,7 +39,7 @@ export default function ProjectArch({ project, index }: ProjectArchProps) {
                     {project.image ? (
                         <Image
                             src={project.image}
-                            alt={`Imagen de ${project.title}`}
+                            alt={title ?? project.title}
                             fill
                             sizes="(max-width: 1024px) 80vw, 33vw"
                             className="object-cover"

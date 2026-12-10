@@ -59,3 +59,51 @@ export const galleryEvents: GalleryEvent[] = [
         result: "1er lugar",
     },
 ];
+
+export type GalleryText = {
+    title: string;
+    subtitle: string;
+    description: string;
+    role?: string;
+    result?: string;
+};
+
+export const galleryEn: Record<string, GalleryText> = {
+    icpc: {
+        title: "ICPC",
+        subtitle: "Programming competition",
+        description:
+            "Participation in the International Collegiate Programming Contest: solving algorithm and data structure problems as a team under pressure.",
+        role: "Programming team",
+    },
+    "coder-bloom": {
+        title: "Coder Bloom",
+        subtitle: "Hackathon & community",
+        description:
+            "A hackathon and community for women in tech, with mentoring, development challenges, and collaboration spaces.",
+        role: "Participant",
+    },
+    "nasa-space-apps": {
+        title: "NASA Space Apps",
+        subtitle: "NASA global hackathon",
+        description:
+            "An international NASA hackathon to solve challenges with open data. Our team won first place.",
+        role: "UX/UI Design · Frontend",
+        result: "1st place",
+    },
+    sheships: {
+        title: "SheShips",
+        subtitle: "Women in tech community",
+        description:
+            "A project and community focused on boosting women's participation in technology through content, activities, and a support network.",
+        role: "Design & development",
+    },
+    "coder-bloom-first": {
+        title: "Coder Bloom",
+        subtitle: "Hackathon · First place",
+        description:
+            "First place at the Coder Bloom hackathon, collaborating on the design and development of a solution for the challenge.",
+        role: "Participant",
+        result: "1st place",
+    },
+};

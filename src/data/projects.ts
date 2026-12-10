@@ -72,3 +72,48 @@ export const projects: Project[] = [
         accent: "lilac",
     },
 ];
+
+export type ProjectText = {
+    title: string;
+    tagline: string;
+    description: string;
+    category: string;
+    role: string;
+    highlight?: string;
+};
+
+export const projectsEn: Record<string, ProjectText> = {
+    stilo: {
+        title: "Stilo",
+        tagline: "Fashion that thinks with you",
+        description:
+            "An intelligent outfit management and clothing recommendation platform that combines color analysis, embedding-based recommendations, and an AI-powered image advisor.",
+        category: "Artificial intelligence · Mobile",
+        role: "UX/UI Design · Full-Stack Development",
+    },
+    "nasa-space-apps": {
+        title: "NASA Space Apps",
+        tagline: "Space biology with AI",
+        description:
+            "An intelligent space biology exploration system that uses AI and interactive visualization to query NASA scientific research in natural language.",
+        category: "Hackathon · AI",
+        role: "UX/UI Design · Frontend Development",
+        highlight: "1st place",
+    },
+    "mujeres-stem": {
+        title: "Women in STEM",
+        tagline: "Community and vocation in STEM",
+        description:
+            "An informational web platform that promotes women's participation in science, technology, engineering, and math through a social network, a personalized vocational test, and inspiring content about Latin American women leaders.",
+        category: "Community · Web",
+        role: "UX/UI Design · Full-Stack Development",
+    },
+    onda: {
+        title: "Onda System",
+        tagline: "Discover music made for you",
+        description:
+            "A music discovery web platform with personalized recommendations that helps people find new songs based on their preferences.",
+        category: "Product · Web",
+        role: "UX/UI Design · Full-Stack Development",
+    },
+};
