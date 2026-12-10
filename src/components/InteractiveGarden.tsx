@@ -115,11 +115,17 @@ export default function InteractiveGarden() {
                 </h3>
             </div>
 
-            <div
-                ref={gardenRef}
-                className="relative h-[18rem] overflow-hidden rounded-[2rem] border border-line/80 sm:h-[20rem] lg:h-[22rem]"
-                style={{ backgroundColor: "color-mix(in srgb, var(--color-accent) 12%, var(--color-background))" }}
-            >
+            <div className="relative">
+                <div className="relative rounded-[2.5rem] border-[6px] border-secondary/20 bg-surface p-1.5 shadow-[0_22px_50px_-30px_rgba(40,60,42,0.45)] ring-1 ring-primary/10">
+                    <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-2 z-10 rounded-[2rem] border border-dashed border-primary/20"
+                    />
+                    <div
+                        ref={gardenRef}
+                        className="relative h-[18rem] overflow-hidden rounded-[1.9rem] sm:h-[20rem] lg:h-[22rem]"
+                        style={{ backgroundColor: "color-mix(in srgb, var(--color-accent) 12%, var(--color-background))" }}
+                    >
                 <div aria-hidden="true" className="pointer-events-none absolute right-8 top-6 h-28 w-28 rounded-full bg-accent/25 blur-2xl" />
                 <div aria-hidden="true" className="pointer-events-none absolute left-[12%] top-[14%] h-7 w-24 rounded-full bg-surface/70 blur-md" />
                 <div aria-hidden="true" className="pointer-events-none absolute right-[28%] top-[22%] h-5 w-16 rounded-full bg-surface/50 blur-md" />
@@ -277,6 +283,14 @@ export default function InteractiveGarden() {
                     onClick={handleSoilClick}
                     className="absolute inset-x-0 bottom-0 z-[999] h-[52%] cursor-pointer"
                 />
+                    </div>
+
+                    <Flower className="pointer-events-none absolute -left-2.5 -top-2.5 h-6 w-6 rotate-12 text-primary/80" />
+                    <Flower className="pointer-events-none absolute -right-2.5 -top-2.5 h-5 w-5 -rotate-12 text-accent/80" />
+                    <Flower className="pointer-events-none absolute -bottom-2.5 -left-2.5 h-5 w-5 -rotate-6 text-lilac/80" />
+                    <Flower className="pointer-events-none absolute -bottom-2.5 -right-2.5 h-6 w-6 rotate-6 text-secondary/80" />
+
+                </div>
             </div>
 
             <div className="mt-4 flex justify-end">
