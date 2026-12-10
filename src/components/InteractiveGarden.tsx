@@ -6,6 +6,7 @@ import Butterfly from "./Butterfly";
 import Leaf from "./Leaf";
 import Rake from "./Rake";
 import Flower from "./Flower";
+import GardenGarland from "./GardenGarland";
 import GardenFlower from "./GardenFlower";
 import {
     flowerColors,
@@ -285,12 +286,8 @@ export default function InteractiveGarden() {
                 />
                     </div>
 
-                    <Flower className="pointer-events-none absolute -left-2.5 -top-2.5 h-6 w-6 rotate-12 text-primary/80" />
-                    <Flower className="pointer-events-none absolute -right-2.5 -top-2.5 h-5 w-5 -rotate-12 text-accent/80" />
-                    <Flower className="pointer-events-none absolute -bottom-2.5 -left-2.5 h-5 w-5 -rotate-6 text-lilac/80" />
-                    <Flower className="pointer-events-none absolute -bottom-2.5 -right-2.5 h-6 w-6 rotate-6 text-secondary/80" />
-
                 </div>
+                <GardenGarland />
             </div>
 
             <div className="mt-4 flex justify-end">
