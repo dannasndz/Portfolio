@@ -1,14 +1,26 @@
 import "./globals.css";
-import { Playfair_Display } from "next/font/google";
+import { Instrument_Serif, JetBrains_Mono, Instrument_Sans } from "next/font/google";
 import { ThemeProvider } from "../components/ThemeProvider";
 import Footer from "./(components)/Footer";
 import Navbar from "./(components)/Navbar";
 
-const playfair = Playfair_Display({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-playfair",
+  variable: "--font-instrument-serif",
   style: ["normal", "italic"],
-  weight: ["400", "600", "700"],
+  weight: "400",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+});
+
+const instrument = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument",
+  style: ["normal", "italic"],
+  weight: ["400", "500", "600", "700"],
 });
 
 import type { Metadata } from "next";
@@ -16,22 +28,22 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Danna Sandez | Portfolio",
   description:
-    "Ingeniera en software enfocada en frontend, apasionada por crear experiencias digitales increíbles.",
+    "Full-stack software engineer. React, Next.js, NestJS and PostgreSQL. 1st place, NASA Space Apps 2025.",
   metadataBase: new URL("https://nanna.dev"),
   openGraph: {
     title: "Danna Sandez | Portfolio",
     description:
-      "Ingeniera en software enfocada en frontend, apasionada por crear experiencias digitales increíbles.",
+      "Full-stack software engineer. React, Next.js, NestJS and PostgreSQL. 1st place, NASA Space Apps 2025.",
     url: "https://nanna.dev",
     siteName: "Danna Sandez",
-    locale: "es_MX",
+    locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "Danna Sandez | Portfolio",
     description:
-      "Ingeniera en software enfocada en frontend, apasionada por crear experiencias digitales increíbles.",
+      "Full-stack software engineer. React, Next.js, NestJS and PostgreSQL. 1st place, NASA Space Apps 2025.",
   },
 };
 
@@ -41,7 +53,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" suppressHydrationWarning className={playfair.variable}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={`${instrumentSerif.variable} ${jetbrains.variable} ${instrument.variable}`}
+    >
       <body className="antialiased transition-colors duration-300">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <Navbar />

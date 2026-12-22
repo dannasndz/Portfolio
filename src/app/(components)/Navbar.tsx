@@ -1,18 +1,35 @@
 "use client";
 
-import Link from "next/link";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
+import { motion } from "motion/react";
 import ThemeToggle from "@/components/ThemeButton";
+import LanguageToggle from "@/components/LanguageToggle";
+import SectionButton from "@/components/SectionButton";
+import { useLang, useT } from "@/lib/i18n";
 
-const navItems = [
-    { label: "Proyectos", href: "#projects", sectionId: "projects" },
-    { label: "Sobre mí", href: "#about", sectionId: "about" },
-    { label: "Contacto", href: "#contact", sectionId: "contact" },
-];
+const sectionIds = ["projects", "about", "contact"];
+
+const subscribeScroll = (notify: () => void) => {
+    window.addEventListener("scroll", notify, { passive: true });
+    return () => window.removeEventListener("scroll", notify);
+};
 
 export default function Navbar() {
+    const scrolled = useSyncExternalStore(subscribeScroll, () => window.scrollY > 24, () => false);
     const [isOpen, setIsOpen] = useState(false);
     const [activeSection, setActiveSection] = useState<string>("");
+    const lang = useLang();
+    const tr = useT();
+
+    const labels: Record<string, string> = {
+        projects: tr("Projects", "Proyectos"),
+        about: tr("About", "Sobre mí"),
+        contact: tr("Contact", "Contacto"),
+    };
+
+    useEffect(() => {
+        document.documentElement.lang = lang;
+    }, [lang]);
 
     useEffect(() => {
         const handleResize = () => {
@@ -28,7 +45,6 @@ export default function Navbar() {
     }, [isOpen]);
 
     useEffect(() => {
-        const sectionIds = navItems.map(item => item.sectionId);
         const observer = new IntersectionObserver(
             (entries) => {
                 const visible = entries
@@ -56,110 +72,109 @@ export default function Navbar() {
     }, []);
 
     return (
-        <header className="fixed inset-x-0 top-0 z-50 border-b border-foreground/8 bg-background/90 backdrop-blur-xl transition-colors duration-300">
-            <nav className="mx-auto flex max-w-7xl min-h-(--navbar-height) items-center justify-between px-6 py-4 sm:px-10 md:px-14 lg:px-20 xl:px-28">
-                <Link
-                    href="#hero"
-                    onClick={() => { setActiveSection(""); setIsOpen(false); }}
-                    className="shrink-0 text-lg font-bold tracking-tight flex items-center text-foreground transition-opacity duration-200 hover:opacity-80 sm:text-xl"
-                >
-                    Danna Sandez
-                </Link>
-
-                <div className="hidden items-center gap-8 md:flex">
-                    {navItems.map((item) => {
-                        const isActive = activeSection === item.sectionId;
-                        return (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                onClick={() => handleNavClick(item.sectionId)}
-                                className={`group relative pb-1 text-[0.95rem] font-semibold transition-colors duration-200 ${
-                                    isActive
-                                        ? "text-foreground"
-                                        : "text-foreground/65 hover:text-foreground"
-                                }`}
-                            >
-                                {item.label}
-                                <span
-                                    className={`absolute inset-x-0 -bottom-px h-[1.5px] rounded-full bg-foreground transition-transform duration-200 origin-left ${
-                                        isActive
-                                            ? "scale-x-100"
-                                            : "scale-x-0 group-hover:scale-x-100"
-                                    }`}
-                                />
-                            </Link>
-                        );
-                    })}
-                </div>
-
-                <div className="hidden items-center gap-2.5 md:flex">
-                    <a
-                        href="/cv.pdf"
-                        download
-                        className="inline-flex items-center gap-1.5 rounded-2xl bg-secondary px-4 py-2 text-[0.8rem] font-bold text-background transition-transform duration-200 hover:-translate-y-0.5"
+        <header
+            className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+                scrolled || isOpen ? "bg-background/90 backdrop-blur-xl" : "bg-transparent"
+            }`}
+        >
+            <motion.nav
+                initial={{ opacity: 0, y: -18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                className="relative mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14"
+            >
+                <div className={`flex items-center justify-between gap-4 transition-[height] duration-300 ${scrolled ? "h-16" : "h-20 lg:h-[88px]"}`}>
+                    <SectionButton
+                        section="hero"
+                        onClick={() => { setActiveSection(""); setIsOpen(false); }}
+                        className="flex shrink-0 items-baseline gap-10"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
-                            <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
-                            <path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" />
-                        </svg>
-                        CV
-                    </a>
-                    <ThemeToggle />
+                        <span className="font-serif text-[1.7rem] italic leading-none text-foreground lg:text-[2rem]">
+                            Danna Sandez
+                        </span>
+                        <span className="hidden font-mono text-[0.72rem] uppercase text-foreground/55 xl:block">
+                            {tr("Digital herbarium · vol. 2026", "Herbario digital · vol. 2026")}
+                        </span>
+                    </SectionButton>
+
+                    <div className="hidden items-center gap-6 md:flex">
+                        <div className="flex items-center gap-6 lg:gap-9">
+                            {sectionIds.map((id) => (
+                                <SectionButton
+                                    key={id}
+                                    section={id}
+                                    onClick={() => handleNavClick(id)}
+                                    className={`text-[0.95rem] font-semibold underline-offset-8 transition-colors duration-200 hover:text-primary ${
+                                        activeSection === id ? "text-primary underline" : "text-foreground"
+                                    }`}
+                                >
+                                    {labels[id]}
+                                </SectionButton>
+                            ))}
+                        </div>
+                        <LanguageToggle />
+                        {scrolled && (
+                            <a href="/cv.pdf" download className="rounded-full bg-foreground px-4 py-2 text-[0.78rem] font-semibold text-background transition-colors hover:bg-primary">
+                                CV ↓
+                            </a>
+                        )}
+                        <ThemeToggle />
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-foreground/30 text-foreground transition-colors duration-200 hover:border-primary/50 hover:text-primary md:hidden"
+                        aria-label={isOpen ? tr("Close menu", "Cerrar menú") : tr("Open menu", "Abrir menú")}
+                        aria-expanded={isOpen}
+                    >
+                        <div className="flex w-4 flex-col items-center gap-[5px]">
+                            <span className={`block h-[1.5px] w-full bg-current transition-all duration-300 ${isOpen ? "translate-y-[6.5px] rotate-45" : ""}`} />
+                            <span className={`block h-[1.5px] w-full bg-current transition-all duration-300 ${isOpen ? "opacity-0" : ""}`} />
+                            <span className={`block h-[1.5px] w-full bg-current transition-all duration-300 ${isOpen ? "-translate-y-[6.5px] -rotate-45" : ""}`} />
+                        </div>
+                    </button>
                 </div>
 
-                <button
-                    type="button"
-                    onClick={() => setIsOpen(!isOpen)}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-foreground/12 text-foreground transition-colors duration-200 hover:text-primary md:hidden"
-                    aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
-                    aria-expanded={isOpen}
-                >
-                    <div className="flex w-4 flex-col items-center gap-[5px]">
-                        <span className={`block h-[1.5px] w-full bg-current transition-all duration-300 ${isOpen ? "translate-y-[6.5px] rotate-45" : ""}`} />
-                        <span className={`block h-[1.5px] w-full bg-current transition-all duration-300 ${isOpen ? "opacity-0" : ""}`} />
-                        <span className={`block h-[1.5px] w-full bg-current transition-all duration-300 ${isOpen ? "-translate-y-[6.5px] -rotate-45" : ""}`} />
-                    </div>
-                </button>
-            </nav>
+                {/* Double rule, as on a herbarium sheet */}
+                <div aria-hidden="true" className="h-[5px] border-y border-t-foreground/35 border-b-foreground/15" />
+            </motion.nav>
 
             {/* Mobile menu */}
             <div
-                className={`overflow-hidden border-t border-foreground/6 bg-background transition-all duration-300 md:hidden ${
-                    isOpen ? "max-h-80 opacity-100" : "max-h-0 opacity-0"
+                className={`mx-4 mt-2 overflow-hidden rounded-3xl border border-line/80 bg-background/95 shadow-[0_20px_50px_-24px_rgba(42,28,34,0.4)] backdrop-blur-xl transition-all duration-300 md:hidden ${
+                    isOpen ? "max-h-96 opacity-100" : "pointer-events-none max-h-0 border-transparent opacity-0"
                 }`}
             >
-                <div className="flex flex-col gap-1 px-6 py-4 sm:px-10">
-                    {navItems.map((item) => {
-                        const isActive = activeSection === item.sectionId;
+                <div className="flex flex-col gap-1 p-4">
+                    {sectionIds.map((id) => {
+                        const isActive = activeSection === id;
                         return (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                onClick={() => handleNavClick(item.sectionId)}
-                                className={`rounded-xl px-4 py-3 text-base font-medium transition-colors duration-200 ${
+                            <SectionButton
+                                key={id}
+                                section={id}
+                                onClick={() => handleNavClick(id)}
+                                className={`rounded-2xl px-4 py-3 text-left text-base font-medium transition-colors duration-200 ${
                                     isActive
-                                        ? "bg-foreground/5 text-foreground font-semibold"
-                                        : "text-foreground/80 hover:bg-foreground/5 hover:text-foreground"
+                                        ? "bg-primary/10 text-primary"
+                                        : "text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground"
                                 }`}
                             >
-                                {item.label}
-                            </Link>
+                                {labels[id]}
+                            </SectionButton>
                         );
                     })}
-                    <div className="mt-2 flex items-center gap-3 border-t border-foreground/6 px-4 pt-4">
+                    <div className="mt-2 flex items-center gap-3 border-t border-line px-2 pt-4">
                         <a
                             href="/cv.pdf"
                             download
-                            className="inline-flex items-center gap-1.5 rounded-2xl bg-secondary px-4 py-2 text-[0.8rem] font-bold text-background transition-transform duration-200 hover:-translate-y-0.5"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-[0.78rem] font-semibold text-background"
                         >
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
-                                <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
-                                <path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" />
-                            </svg>
                             CV
+                            <span aria-hidden="true">↓</span>
                         </a>
                         <ThemeToggle />
+                        <LanguageToggle />
                     </div>
                 </div>
             </div>

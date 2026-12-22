@@ -1,100 +1,81 @@
 'use client'
-import Link from "next/link";
-import Image from "next/image";
-import ShinyText from "@/components/ShinyText";
+import { motion } from "motion/react";
+import Blossom, { herbarium, type BlossomProps } from "@/components/herbarium/Blossom";
+import SectionButton from "@/components/SectionButton";
+import { useT } from "@/lib/i18n";
+
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const rise = (delay: number, y = 50) => ({
+    initial: { opacity: 0, y },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.9, delay, ease: EASE },
+});
+
+const { cream, rose, deep, pink, blush, sage, ochre } = herbarium;
+
+// Positions are the flower centres. From `lg` up they follow the 1440×900 Figma frame;
+// below that the flowers move to the corners so they never cover the text.
+const flowers: BlossomProps[] = [
+    { size: 500, petals: 10, outer: pink, inner: rose, heart: ochre, delay: 0.2,
+        className: "left-[-2%] top-[15%] w-[34vw] lg:left-[-0.7%] lg:top-[47.8%] lg:w-[min(34.7vw,55.6vh)]" },
+    { size: 470, petals: 8, outer: rose, inner: pink, heart: cream, delay: 0.35, reverse: true,
+        className: "left-[102%] top-[17%] w-[32vw] lg:left-[101.5%] lg:top-[36.7%] lg:w-[min(32.6vw,52.2vh)]" },
+    { size: 380, petals: 12, outer: ochre, inner: cream, heart: deep, delay: 0.55, reverse: true,
+        className: "left-[9%] top-[98%] w-[52vw] max-w-[360px] lg:left-[13.2%] lg:top-[98.9%] lg:w-[min(26.4vw,42.2vh)] lg:max-w-none" },
+    { size: 430, petals: 10, outer: blush, inner: deep, heart: ochre, delay: 0.7,
+        className: "left-[91%] top-[98%] w-[56vw] max-w-[390px] lg:left-[86.1%] lg:top-[98.7%] lg:w-[min(29.9vw,47.8vh)] lg:max-w-none" },
+    { size: 120, petals: 6, outer: rose, inner: blush, heart: ochre, delay: 1.1,
+        className: "hidden lg:block lg:left-[18.2%] lg:top-[21.1%] lg:w-[min(8.3vw,13.3vh)]" },
+    { size: 96, petals: 8, outer: ochre, inner: cream, heart: rose, delay: 1.3, reverse: true,
+        className: "hidden lg:block lg:left-[79.9%] lg:top-[19.8%] lg:w-[min(6.7vw,10.7vh)]" },
+    { size: 130, petals: 8, outer: sage, inner: cream, heart: ochre, delay: 1.5,
+        className: "left-[39%] top-[96%] w-[15vw] max-w-[110px] lg:left-[29.2%] lg:top-[93.6%] lg:w-[min(9vw,14.4vh)] lg:max-w-none" },
+    { size: 100, petals: 6, outer: rose, inner: blush, heart: cream, delay: 1.7, reverse: true,
+        className: "left-[61%] top-[96%] w-[12vw] max-w-[90px] lg:left-[70.3%] lg:top-[94.4%] lg:w-[min(6.9vw,11.1vh)] lg:max-w-none" },
+];
 
 export default function Hero() {
+    const tr = useT();
+
     return (
         <section
             id="hero"
-            className="relative isolate min-h-dvh overflow-hidden  bg-background pt-14 sm:pt-16 lg:p-15"
+            className="relative isolate flex min-h-[max(100svh,640px)] items-center justify-center overflow-hidden bg-background px-6 pb-48 pt-32 text-center lg:pb-12 lg:pt-24"
         >
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-24 top-0 h-[60vh] w-[45vw] rounded-full bg-primary/10 blur-[120px]"
-            />
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute left-24 top-0 h-[60vh] w-[45vw] rounded-full bg-primary/10 blur-[120px]"
-            />
+            {flowers.map((flower, i) => (
+                <Blossom key={i} {...flower} />
+            ))}
 
-            <div className="mx-auto flex min-h-[calc(100dvh-3.5rem)] w-full max-w-7xl flex-col items-center gap-6 px-6 sm:min-h-[calc(100dvh-4rem)] sm:gap-8 sm:px-10 lg:flex-row lg:items-center lg:gap-8   lg:px-8">
-                {/* Text — below photo on mobile, left on desktop */}
-                <div className="order-last flex flex-1 flex-col items-center justify-center pb-10 pt-2 text-center lg:order-first lg:items-start lg:pb-0 lg:pt-0 lg:text-left">
-                    <p className="mb-3 text-[0.65rem] font-semibold uppercase tracking-[0.28em] text-primary sm:mb-3 sm:text-xs md:mb-3 md:text-sm">
-                        Ingeniera en Software y Técnologías Emergentes
-                    </p>
+            <div className="relative z-10 flex flex-col items-center">
+                <motion.p {...rise(0.3, 30)} className="max-w-xs font-mono text-[0.68rem] font-medium uppercase leading-relaxed tracking-[0.14em] text-primary sm:max-w-none sm:text-sm">
+                    {tr("Full-stack engineer  ·  Baja California, México", "Ingeniera full-stack  ·  Baja California, México")}
+                </motion.p>
 
-                    <h1 className="font-black leading-[0.92] tracking-tight text-secondary text-[2.2rem] min-[380px]:text-[2.6rem] min-[420px]:text-[3rem] sm:text-[3.6rem] md:text-[4.4rem] lg:text-[3.8rem] xl:text-[4.8rem]">
-                        Construyo
-                        <br />
-                        <ShinyText
-                            text="experiencias"
-                            speed={3}
-                            delay={0}
-                            color="var(--color-primary)"
-                            shineColor="#ffffff"
-                            spread={120}
-                            direction="left"
-                            yoyo={false}
-                            pauseOnHover={false}
-                            disabled={false}
-                        />
-                        {/* <span className="mt-1 block font-serif text-[0.9em] font-medium italic leading-[1.08] sm:mt-2">
-                            experiencias
-                        </span> */}
-                        <span className="mt-1 block sm:mt-2">digitales que</span>
-                        <span className="mt-1 block sm:mt-2">
-                            florecen con{" "}
-                            <span className="text-accent">lógica</span>.
-                        </span>
-                    </h1>
+                <h1 className="mt-5 font-serif leading-none tracking-[-0.02em] text-foreground">
+                    <motion.span {...rise(0.45)} className="block text-[12vw] lg:text-[min(9.4vw,15.1vh)]">
+                        {tr("Software that", "Software que")}
+                    </motion.span>
+                    <motion.span {...rise(0.7, 90)} className="block pr-[0.04em] text-[31vw] italic leading-[0.95] text-primary sm:text-[26vw] lg:text-[min(16.7vw,26.7vh)]">
+                        {tr("blooms.", "florece.")}
+                    </motion.span>
+                </h1>
 
-                    <p className="mt-4 max-w-xs text-[0.8rem] italic leading-relaxed text-foreground/65 sm:mt-6 sm:max-w-md sm:text-[0.92rem] md:max-w-lg md:text-base">
-                        Especialista en análisis y diseño de software.
-                        Apasionada por construir sistemas digitales con enfoque en frontend
-                        y experiencia de usuario.
-                    </p>
+                <motion.p {...rise(1, 30)} className="mt-5 max-w-[32rem] text-base leading-relaxed text-foreground/80 sm:text-xl">
+                    {tr(
+                        "I analyze, design and build web and mobile systems with the people who will use them in mind.",
+                        "Analizo, diseño y construyo sistemas web y móviles pensando en las personas que van a usarlos."
+                    )}
+                </motion.p>
 
-                    <div className="mt-6 flex flex-row items-center gap-3 sm:mt-8 sm:gap-4">
-                        <Link
-                            href="#projects"
-                            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-secondary px-5 py-3 text-[0.8rem] font-bold text-background transition-colors duration-200 hover:bg-primary sm:px-7 sm:py-3.5 sm:text-[0.9rem]"
-                        >
-                            Explorar mi trabajo
-                            <span aria-hidden="true">→</span>
-                        </Link>
-                        <Link
-                            href="https://www.linkedin.com/in/dannasandez/"
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center justify-center gap-2 rounded-2xl  border border-primary/30 bg-background px-8 py-3.5 text-[0.85rem] font-semibold text-primary transition-colors duration-200 hover:border-primary/60 hover:bg-primary/5 sm:px-7 sm:py-3.5 sm:text-[0.9rem]"
-                        >
-                            <span className="flex h-5 w-5 items-center justify-center rounded bg-primary text-[0.5rem] font-bold leading-none text-background">
-                                in
-                            </span>
-                            LinkedIn
-                        </Link>
-                    </div>
-                </div>
-
-                {/* Photo circle — above text on mobile, right on desktop */}
-                <div className="order-first flex shrink-0 items-center justify-center pt-8 sm:pt-10 lg:order-last lg:pt-0">
-                    <div className="relative">
-                        <div
-                            aria-hidden="true"
-                            className="absolute inset-0 scale-125 rounded-full bg-primary/12 blur-3xl"
-                        />
-                        <Image
-                            src="/me.jpeg"
-                            alt="Danna Sandez"
-                            width={480}
-                            height={480}
-                            priority
-                            className="relative h-52 w-52 rounded-full object-cover min-[380px]:h-56 min-[380px]:w-56 min-[420px]:h-60 min-[420px]:w-60 sm:h-80 sm:w-80 md:h-80 md:w-80 lg:h-88 lg:w-88 xl:h-96 xl:w-96"
-                        />
-                    </div>
-                </div>
+                <motion.div {...rise(1.2, 30)} className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+                    <SectionButton section="projects" className="inline-flex items-center gap-2 rounded-full bg-foreground px-8 py-4 text-base font-semibold text-background transition-colors duration-200 hover:bg-primary">
+                        {tr("View projects", "Ver proyectos")} <span aria-hidden="true">→</span>
+                    </SectionButton>
+                    <a href="/cv.pdf" download className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-foreground/60 bg-background/60 px-8 py-4 text-base font-semibold text-foreground transition-colors duration-200 hover:border-primary hover:text-primary">
+                        {tr("Download CV", "Descargar CV")} <span aria-hidden="true">↓</span>
+                    </a>
+                </motion.div>
             </div>
         </section>
     );

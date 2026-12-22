@@ -382,6 +382,7 @@ interface AppConfig {
   font?: string;
   scrollSpeed?: number;
   scrollEase?: number;
+  onItemClick?: (index: number) => void;
 }
 
 class App {
@@ -405,12 +406,17 @@ class App {
   screen!: { width: number; height: number };
   viewport!: { width: number; height: number };
   raf: number = 0;
+  onItemClick?: (index: number) => void;
+  items: { image: string; text: string }[] = [];
+  downPoint: { x: number; y: number } | null = null;
+  downTime: number = 0;
+  pointerMoved: boolean = false;
 
   boundOnResize!: () => void;
   boundOnWheel!: (e: Event) => void;
   boundOnTouchDown!: (e: MouseEvent | TouchEvent) => void;
   boundOnTouchMove!: (e: MouseEvent | TouchEvent) => void;
-  boundOnTouchUp!: () => void;
+  boundOnTouchUp!: (e: MouseEvent | TouchEvent) => void;
 
   isDown: boolean = false;
   start: number = 0;
@@ -424,12 +430,14 @@ class App {
       borderRadius = 0,
       font = 'bold 30px Figtree',
       scrollSpeed = 2,
-      scrollEase = 0.05
+      scrollEase = 0.05,
+      onItemClick
     }: AppConfig
   ) {
     document.documentElement.classList.remove('no-js');
     this.container = container;
     this.scrollSpeed = scrollSpeed;
+    this.onItemClick = onItemClick;
     this.scroll = { ease: scrollEase, current: 0, target: 0, last: 0 };
     this.onCheckDebounce = debounce(this.onCheck.bind(this), 200);
     this.createRenderer();
@@ -528,6 +536,7 @@ class App {
       }
     ];
     const galleryItems = items && items.length ? items : defaultItems;
+    this.items = galleryItems;
     this.mediasImages = galleryItems.concat(galleryItems);
     this.medias = this.mediasImages.map((data, index) => {
       return new Media({
@@ -550,28 +559,140 @@ class App {
   }
 
   onTouchDown(e: MouseEvent | TouchEvent) {
+    if (!this.container.contains(e.target as Node)) return;
     this.isDown = true;
     this.scroll.position = this.scroll.current;
-    this.start = 'touches' in e ? e.touches[0].clientX : e.clientX;
+    const mouse = e as MouseEvent;
+    const touch = e as TouchEvent;
+    const clientX = 'touches' in e ? touch.touches[0].clientX : mouse.clientX;
+    const clientY = 'touches' in e ? touch.touches[0].clientY : mouse.clientY;
+    this.start = clientX;
+    this.downPoint = { x: clientX, y: clientY };
+    this.downTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    this.pointerMoved = false;
   }
 
   onTouchMove(e: MouseEvent | TouchEvent) {
+    const mouse = e as MouseEvent;
+    const touch = e as TouchEvent;
+    const clientX = 'touches' in e ? touch.touches[0].clientX : mouse.clientX;
+    const clientY = 'touches' in e ? touch.touches[0].clientY : mouse.clientY;
+
+    if (!('touches' in e)) this.updateCursor(clientX, clientY);
+
     if (!this.isDown) return;
-    const x = 'touches' in e ? e.touches[0].clientX : e.clientX;
-    const distance = (this.start - x) * (this.scrollSpeed * 0.025);
+    const distance = (this.start - clientX) * (this.scrollSpeed * 0.025);
     this.scroll.target = (this.scroll.position ?? 0) + distance;
+    if (this.downPoint && Math.hypot(clientX - this.downPoint.x, clientY - this.downPoint.y) > 8) {
+      this.pointerMoved = true;
+    }
   }
 
-  onTouchUp() {
+  onTouchUp(e: MouseEvent | TouchEvent) {
+    const mouse = e as MouseEvent;
+    const touch = e as TouchEvent;
+    const clientX = 'changedTouches' in e
+      ? (touch.changedTouches[0]?.clientX ?? this.downPoint?.x ?? 0)
+      : mouse.clientX;
+    const clientY = 'changedTouches' in e
+      ? (touch.changedTouches[0]?.clientY ?? this.downPoint?.y ?? 0)
+      : mouse.clientY;
+
+    const wasDown = this.isDown;
     this.isDown = false;
     this.onCheck();
+
+    if (wasDown && !this.pointerMoved && this.downPoint) {
+      const dist = Math.hypot(clientX - this.downPoint.x, clientY - this.downPoint.y);
+      const elapsed = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - this.downTime;
+      if (dist < 8 && elapsed < 700) {
+        this.handleClick(clientX, clientY);
+      }
+    }
   }
 
   onWheel(e: Event) {
+    if (!this.container.contains(e.target as Node)) return;
     const wheelEvent = e as WheelEvent;
     const delta = wheelEvent.deltaY || (wheelEvent as any).wheelDelta || (wheelEvent as any).detail;
     this.scroll.target += (delta > 0 ? this.scrollSpeed : -this.scrollSpeed) * 0.2;
     this.onCheckDebounce();
+  }
+
+  getScreenBounds(media: Media) {
+    const width = this.screen?.width ?? this.container.clientWidth;
+    const height = this.screen?.height ?? this.container.clientHeight;
+    if (!width || !height) return null;
+    const fov = (this.camera.fov * Math.PI) / 180;
+    const f = 1 / Math.tan(fov / 2);
+    const aspect = this.camera.aspect || width / height;
+    const depth = this.camera.position.z - media.plane.position.z;
+    if (depth <= 0) return null;
+    const ndcX = (f / aspect) * (media.plane.position.x / depth);
+    const ndcY = f * (media.plane.position.y / depth);
+    const centerX = (ndcX * 0.5 + 0.5) * width;
+    const centerY = (-ndcY * 0.5 + 0.5) * height;
+    const halfW = ((f / aspect) * (media.plane.scale.x / 2) / depth) * (width / 2);
+    const halfH = (f * (media.plane.scale.y / 2) / depth) * (height / 2);
+    return { centerX, centerY, halfW, halfH };
+  }
+
+  hitTest(x: number, y: number): Media | null {
+    let best: Media | null = null;
+    let bestDist = Infinity;
+    for (const media of this.medias) {
+      const bounds = this.getScreenBounds(media);
+      if (!bounds) continue;
+      if (
+        Math.abs(x - bounds.centerX) <= bounds.halfW &&
+        Math.abs(y - bounds.centerY) <= bounds.halfH
+      ) {
+        const dist = Math.hypot(x - bounds.centerX, y - bounds.centerY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = media;
+        }
+      }
+    }
+    return best;
+  }
+
+  handleClick(clientX: number, clientY: number) {
+    const rect = this.container.getBoundingClientRect();
+    if (
+      clientX < rect.left ||
+      clientX > rect.right ||
+      clientY < rect.top ||
+      clientY > rect.bottom
+    ) {
+      return;
+    }
+    const target = document.elementFromPoint(clientX, clientY);
+    if (!target || !this.container.contains(target)) return;
+    const media = this.hitTest(clientX - rect.left, clientY - rect.top);
+    if (!media || !this.onItemClick || !this.items.length) return;
+    const originalIndex = ((media.index % this.items.length) + this.items.length) % this.items.length;
+    this.onItemClick(originalIndex);
+  }
+
+  updateCursor(clientX: number, clientY: number) {
+    const rect = this.container.getBoundingClientRect();
+    if (
+      clientX < rect.left ||
+      clientX > rect.right ||
+      clientY < rect.top ||
+      clientY > rect.bottom
+    ) {
+      this.container.style.cursor = '';
+      return;
+    }
+    const target = document.elementFromPoint(clientX, clientY);
+    if (!target || !this.container.contains(target)) {
+      this.container.style.cursor = '';
+      return;
+    }
+    const media = this.hitTest(clientX - rect.left, clientY - rect.top);
+    this.container.style.cursor = media ? 'pointer' : '';
   }
 
   onCheck() {
@@ -653,6 +774,7 @@ interface CircularGalleryProps {
   font?: string;
   scrollSpeed?: number;
   scrollEase?: number;
+  onItemClick?: (index: number) => void;
 }
 
 export default function CircularGallery({
@@ -662,7 +784,8 @@ export default function CircularGallery({
   borderRadius = 0.05,
   font = 'bold 30px Figtree',
   scrollSpeed = 2,
-  scrollEase = 0.05
+  scrollEase = 0.05,
+  onItemClick
 }: CircularGalleryProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -674,11 +797,12 @@ export default function CircularGallery({
       borderRadius,
       font,
       scrollSpeed,
-      scrollEase
+      scrollEase,
+      onItemClick
     });
     return () => {
       app.destroy();
     };
-  }, [items, bend, textColor, borderRadius, font, scrollSpeed, scrollEase]);
+  }, [items, bend, textColor, borderRadius, font, scrollSpeed, scrollEase, onItemClick]);
   return <div className="w-full h-full overflow-hidden cursor-grab active:cursor-grabbing" ref={containerRef} />;
 }

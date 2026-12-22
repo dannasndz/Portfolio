@@ -2,10 +2,12 @@
 
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { useT } from "@/lib/i18n";
 
 export default function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const tr = useT();
 
   useEffect(() => setMounted(true), []);
 
@@ -17,7 +19,7 @@ export default function ThemeToggle() {
 
   return (
     <button
-      aria-label="Cambiar tema"
+      aria-label={tr("Toggle theme", "Cambiar tema")}
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       className="flex h-8 w-8 items-center justify-center rounded-full border border-foreground/12 text-foreground/60 transition-all duration-300 hover:text-foreground cursor-pointer"
     >
