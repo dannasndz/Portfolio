@@ -173,7 +173,7 @@ export default function Navbar() {
                         <a
                             href="/cv.pdf"
                             download
-                            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-primary to-neon px-4 py-2 text-[0.78rem] font-semibold text-background"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-[0.78rem] font-semibold text-background"
                         >
                             CV
                             <span aria-hidden="true">↓</span>

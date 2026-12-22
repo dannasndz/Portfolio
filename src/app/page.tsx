@@ -3,7 +3,7 @@ import Ribbon from "./(components)/Ribbon";
 import Projects from "./(components)/Projects";
 import More from "./(components)/More";
 import Contact from "./(components)/Contact";
-import MotionPreferences from "@/components/night/MotionPreferences";
+import MotionPreferences from "@/components/herbarium/MotionPreferences";
 
 export default function Home() {
   return (
