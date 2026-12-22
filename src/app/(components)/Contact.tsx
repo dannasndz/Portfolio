@@ -27,8 +27,8 @@ export default function Contact() {
                 <Reveal delay={0.1}>
                     <p className="mx-auto mt-6 max-w-md text-lg leading-relaxed text-foreground/75">
                         {tr(
-                            "I love collaborating. Bring your seed: a project, an idea, or just a chat, and we'll see how it grows.",
-                            "Me encanta colaborar. Trae tu semilla: un proyecto, una idea o una simple plática, y vemos cómo crece."
+                            "Bring your seed: a project, an idea, or just a chat, and we'll see how it grows.",
+                            "Trae tu semilla: un proyecto, una idea o una simple plática, y vemos cómo crece."
                         )}
                     </p>
 
