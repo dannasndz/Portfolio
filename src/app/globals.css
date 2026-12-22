@@ -123,7 +123,24 @@ main {
   to { transform: scale(1); }
 }
 
+/* The enlarged sheet is laid on the table as it opens */
+.herb-sheet[open] {
+  animation: herb-sheet 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.herb-sheet[open]::backdrop {
+  animation: herb-fade 0.4s ease both;
+}
+@keyframes herb-sheet {
+  from { opacity: 0; transform: translateY(48px) rotate(-3deg) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes herb-fade {
+  from { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .herb-sheet[open],
+  .herb-sheet[open]::backdrop,
   .animate-marquee,
   .herb-pop,
   .herb-spin {

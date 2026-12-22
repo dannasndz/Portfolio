@@ -1,12 +1,10 @@
 'use client'
 import { useRef, useSyncExternalStore } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
+import ProjectPreview from "@/components/ProjectPreview";
 import Blossom, { herbarium, type BlossomProps } from "@/components/herbarium/Blossom";
 import PlateHeading from "@/components/herbarium/PlateHeading";
-import Seal from "@/components/herbarium/Seal";
-import Tape from "@/components/herbarium/Tape";
 import { inkButton, outlineButton } from "@/components/herbarium/styles";
 import { useLang, useT } from "@/lib/i18n";
 import { rich } from "@/lib/rich";
@@ -94,28 +92,17 @@ function Sheet({ project, index, progress, stacked }: SheetProps) {
             >
                 <div className="grid gap-8 border border-foreground/15 p-5 sm:p-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
                     <figure className={`relative flex flex-col justify-between border-foreground/15 ${index % 2 ? "lg:order-2 lg:border-l lg:pl-10" : "lg:border-r lg:pr-10"}`}>
-                        <Tape className={index % 2 ? "-right-4 -top-4 rotate-[24deg]" : "-left-4 -top-4 -rotate-[24deg]"} />
                         {copy.image ? (
                             <div className="flex min-h-[320px] flex-1 items-center py-6 sm:min-h-[400px]">
-                                <Image
-                                    src={copy.image}
-                                    alt={tr(`${copy.title} preview`, `Vista previa de ${copy.title}`)}
-                                    width={1200}
-                                    height={630}
-                                    sizes="(min-width: 1024px) 420px, 90vw"
-                                    className="h-auto w-full -rotate-2 border border-foreground/20 shadow-[0_18px_36px_-24px_rgba(35,32,28,0.8)]"
-                                />
+                                <ProjectPreview key={copy.video ?? copy.image} title={copy.title} image={copy.image} video={copy.video} award={copy.highlight} tagline={copy.tagline} number={number} href={copy.href} repo={copy.repo} />
                             </div>
                         ) : (
                             <Plant flower={flower} />
                         )}
                         <figcaption className="mt-4 flex items-baseline justify-between gap-3 border-t border-foreground/20 pt-3">
                             <span className="font-serif text-xl italic text-foreground">{tr("Bloom", "Flor")} N.º {number}</span>
-                            <span className="font-mono text-[0.68rem] uppercase text-foreground/60">Col. D. Sandez · {copy.year}</span>
+                            <span className="font-mono text-[0.68rem] uppercase text-foreground/60">{tr("By", "Por")} D. Sandez · {copy.year}</span>
                         </figcaption>
-                        {copy.highlight && (
-                            <Seal label={copy.highlight} className="right-0 top-0 lg:right-4" />
-                        )}
                     </figure>
 
                     <div className="flex flex-col justify-center">

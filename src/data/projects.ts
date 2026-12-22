@@ -14,6 +14,8 @@ export type Project = {
     href: string;
     repo?: string;
     image?: string;
+    /** Looping screen recording; `image` is its poster. */
+    video?: string;
     highlight?: string;
     publication?: { title: string; authors: string; venue: string };
     accent: ProjectAccent;
@@ -39,6 +41,7 @@ export const projects: Project[] = [
         year: "2025",
         href: "https://stilo.fharo.dev/",
         image: "/stilo-es.jpg",
+        video: "/stilo-demo-es.mp4",
         accent: "rose",
         featured: true,
     },
@@ -55,6 +58,7 @@ export const projects: Project[] = [
         year: "2025",
         href: "https://nasaexplorer2025.vercel.app/",
         image: "/nasa-explorer.png",
+        video: "/nasa-demo.mp4",
         repo: "https://github.com/tessarivas/NASA2025_FRONT",
         highlight: "1er lugar",
         accent: "sage",
@@ -72,6 +76,7 @@ export const projects: Project[] = [
         year: "2026",
         href: "https://mas-mujeres-stem.vercel.app/home",
         image: "/mujeres-stem.png",
+        video: "/stem-demo-es.mp4",
         repo: "https://github.com/dannasndz/CoreGirls-SheShips",
         accent: "gold",
     },
@@ -95,6 +100,7 @@ export const projects: Project[] = [
 export type ProjectText = {
     title: string;
     image?: string;
+    video?: string;
     tagline: string;
     description: string;
     category: string;
@@ -108,6 +114,7 @@ export const projectsEn: Record<string, ProjectText> = {
     stilo: {
         title: "Stilo",
         image: "/stilo-en.jpg",
+        video: "/stilo-demo-en.mp4",
         tagline: "Fashion that thinks with you",
         description:
             "An intelligent outfit management and clothing recommendation platform that combines **color analysis**, embedding-based recommendations, and an **AI-powered image advisor**.",
