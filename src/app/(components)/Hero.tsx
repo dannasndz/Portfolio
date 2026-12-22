@@ -49,7 +49,7 @@ export default function Hero() {
 
             <div className="relative z-10 flex flex-col items-center">
                 <motion.p {...rise(0.3, 30)} className="max-w-xs font-mono text-[0.68rem] font-medium uppercase leading-relaxed tracking-[0.14em] text-primary sm:max-w-none sm:text-sm">
-                    {tr("Software engineer  ·  Baja California", "Ingeniera en software  ·  Baja California")}
+                    {tr("Full-stack engineer  ·  Baja California, México", "Ingeniera full-stack  ·  Baja California, México")}
                 </motion.p>
 
                 <h1 className="mt-5 font-serif leading-none tracking-[-0.02em] text-foreground">

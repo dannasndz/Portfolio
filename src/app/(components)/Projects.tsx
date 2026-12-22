@@ -1,12 +1,15 @@
 'use client'
 import { useRef, useSyncExternalStore } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import Blossom, { herbarium, type BlossomProps } from "@/components/herbarium/Blossom";
 import PlateHeading from "@/components/herbarium/PlateHeading";
+import Seal from "@/components/herbarium/Seal";
 import Tape from "@/components/herbarium/Tape";
 import { inkButton, outlineButton } from "@/components/herbarium/styles";
 import { useLang, useT } from "@/lib/i18n";
+import { rich } from "@/lib/rich";
 import { projects, projectsEn, type Project, type ProjectAccent } from "@/data/projects";
 
 const { cream, rose, deep, pink, blush, sage, ochre } = herbarium;
@@ -92,15 +95,26 @@ function Sheet({ project, index, progress, stacked }: SheetProps) {
                 <div className="grid gap-8 border border-foreground/15 p-5 sm:p-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
                     <figure className={`relative flex flex-col justify-between border-foreground/15 ${index % 2 ? "lg:order-2 lg:border-l lg:pl-10" : "lg:border-r lg:pr-10"}`}>
                         <Tape className={index % 2 ? "-right-4 -top-4 rotate-[24deg]" : "-left-4 -top-4 -rotate-[24deg]"} />
-                        <Plant flower={flower} />
+                        {copy.image ? (
+                            <div className="flex min-h-[320px] flex-1 items-center py-6 sm:min-h-[400px]">
+                                <Image
+                                    src={copy.image}
+                                    alt={tr(`${copy.title} preview`, `Vista previa de ${copy.title}`)}
+                                    width={1200}
+                                    height={630}
+                                    sizes="(min-width: 1024px) 420px, 90vw"
+                                    className="h-auto w-full -rotate-2 border border-foreground/20 shadow-[0_18px_36px_-24px_rgba(35,32,28,0.8)]"
+                                />
+                            </div>
+                        ) : (
+                            <Plant flower={flower} />
+                        )}
                         <figcaption className="mt-4 flex items-baseline justify-between gap-3 border-t border-foreground/20 pt-3">
-                            <span className="font-serif text-xl italic text-foreground">{tr("Specimen", "Espécimen")} N.º {number}</span>
+                            <span className="font-serif text-xl italic text-foreground">{tr("Bloom", "Flor")} N.º {number}</span>
                             <span className="font-mono text-[0.68rem] uppercase text-foreground/60">Col. D. Sandez · {copy.year}</span>
                         </figcaption>
                         {copy.highlight && (
-                            <span className="absolute right-0 top-0 flex h-24 w-24 -rotate-12 items-center justify-center rounded-full border-2 border-dashed border-primary bg-surface/90 p-2 text-center font-mono text-[0.68rem] font-medium uppercase leading-snug text-primary lg:right-4">
-                                ★ {copy.highlight}
-                            </span>
+                            <Seal label={copy.highlight} className="right-0 top-0 lg:right-4" />
                         )}
                     </figure>
 
@@ -108,7 +122,12 @@ function Sheet({ project, index, progress, stacked }: SheetProps) {
                         <p className="font-mono text-[0.7rem] font-medium uppercase tracking-[0.12em] text-foreground/60">{copy.category}</p>
                         <h3 className="mt-3 font-serif text-5xl leading-none text-foreground sm:text-6xl">{copy.title}</h3>
                         <p className={`mt-2 font-serif text-2xl italic ${text}`}>{copy.tagline}</p>
-                        <p className="mt-4 text-[0.95rem] leading-relaxed text-foreground/75">{copy.description}</p>
+                        <p className="mt-4 text-[0.95rem] leading-relaxed text-foreground/75">{rich(copy.description)}</p>
+                        <ul className="mt-4 flex flex-wrap gap-2">
+                            {copy.points.map((point) => (
+                                <li key={point} className="rounded-full border border-primary/40 px-3 py-1 font-mono text-[0.68rem] uppercase text-primary">{point}</li>
+                            ))}
+                        </ul>
                         <dl className="mt-6 border-t border-foreground/20">
                             {record.map((row) => (
                                 <div key={row.term} className="grid gap-1 border-b border-foreground/20 py-2.5 sm:grid-cols-[9rem_1fr]">
@@ -127,9 +146,16 @@ function Sheet({ project, index, progress, stacked }: SheetProps) {
                                 <p className="mt-1 text-xs leading-relaxed text-foreground/60">{tr("Presented at", "Presentado en")} {copy.publication.venue}</p>
                             </div>
                         )}
-                        <Link href={copy.href} target="_blank" rel="noreferrer" className={`${inkButton} mt-6 self-start px-6 py-3 text-sm`}>
-                            {tr("View project", "Ver proyecto")} <span aria-hidden="true">↗</span>
-                        </Link>
+                        <div className="mt-6 flex flex-wrap gap-3">
+                            <Link href={copy.href} target="_blank" rel="noreferrer" className={`${inkButton} px-6 py-3 text-sm`}>
+                                {tr("View project", "Ver proyecto")} <span aria-hidden="true">↗</span>
+                            </Link>
+                            {copy.repo && (
+                                <Link href={copy.repo} target="_blank" rel="noreferrer" className={`${outlineButton} px-6 py-3 text-sm`}>
+                                    {tr("View code", "Ver código")} <span aria-hidden="true">↗</span>
+                                </Link>
+                            )}
+                        </div>
                     </div>
                 </div>
             </motion.article>
@@ -151,8 +177,8 @@ export default function Projects() {
                 title={tr("The", "La")}
                 accent={tr("collection", "colección")}
                 text={tr(
-                    "Each project is a specimen I grew, from the first analysis to the last interface detail.",
-                    "Cada proyecto es un espécimen que cultivé, desde el primer análisis hasta el último detalle de interfaz."
+                    "Each project is a bloom I grew, from the first analysis to the last interface detail.",
+                    "Cada proyecto es una flor que cultivé, desde el primer análisis hasta el último detalle de interfaz."
                 )}
             />
 

@@ -28,12 +28,12 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Danna Sandez | Portfolio",
   description:
-    "Software engineer focused on frontend, passionate about creating incredible digital experiences.",
+    "Full-stack software engineer. React, Next.js, NestJS and PostgreSQL. 1st place, NASA Space Apps 2025.",
   metadataBase: new URL("https://nanna.dev"),
   openGraph: {
     title: "Danna Sandez | Portfolio",
     description:
-      "Software engineer focused on frontend, passionate about creating incredible digital experiences.",
+      "Full-stack software engineer. React, Next.js, NestJS and PostgreSQL. 1st place, NASA Space Apps 2025.",
     url: "https://nanna.dev",
     siteName: "Danna Sandez",
     locale: "en_US",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Danna Sandez | Portfolio",
     description:
-      "Software engineer focused on frontend, passionate about creating incredible digital experiences.",
+      "Full-stack software engineer. React, Next.js, NestJS and PostgreSQL. 1st place, NASA Space Apps 2025.",
   },
 };
 
@@ -55,6 +55,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${instrumentSerif.variable} ${jetbrains.variable} ${instrument.variable}`}
     >

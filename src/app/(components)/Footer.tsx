@@ -43,7 +43,7 @@ export default function Footer() {
                     <p>
                         © {year} Danna Sandez · {tr("Made with dedication and lots of coffee.", "Hecho con dedicación y mucho café.")}
                     </p>
-                    <p>{tr("Baja California · Remote", "Baja California · Remoto")}</p>
+                    <p>{tr("Baja California", "Baja California")}</p>
                 </div>
             </div>
         </footer>

@@ -4,13 +4,15 @@ import Image from "next/image";
 import { motion, useScroll, useSpring } from "motion/react";
 import Blossom, { herbarium } from "@/components/herbarium/Blossom";
 import PlateHeading from "@/components/herbarium/PlateHeading";
+import Seal from "@/components/herbarium/Seal";
 import Tape from "@/components/herbarium/Tape";
 import GalleryModal from "@/components/GalleryModal";
 import Reveal from "@/components/Reveal";
 import { galleryEvents, galleryEn, type GalleryEvent } from "@/data/gallery";
 import { useLang, useT } from "@/lib/i18n";
+import { rich } from "@/lib/rich";
 
-const { cream, rose, deep, pink, ochre } = herbarium;
+const { cream, rose, deep, pink, blush, sage, ochre } = herbarium;
 
 function Trajectory() {
     const tr = useT();
@@ -27,13 +29,15 @@ function Trajectory() {
             flower: { petals: 8, outer: ochre, inner: cream, heart: rose },
         },
         {
-            title: tr("Systems Analyst", "Analista de Sistemas"),
-            period: tr("Feb 2025 – May 2026", "feb. 2025 – may. 2026"),
-            detail: tr("Internship contract · 1 yr 4 mo · Ensenada, B.C. · Hybrid", "Contrato de prácticas · 1 año 4 meses · Ensenada, B.C. · Híbrido"),
+            title: tr("Software Analyst & Documentation", "Analista y Documentadora de Software"),
+            period: tr("Jan 2025 – May 2026", "ene. 2025 – may. 2026"),
+            detail: tr("Software Development Department · Internship · Ensenada, B.C. · Hybrid", "Departamento de Desarrollo de Sistemas · Prácticas · Ensenada, B.C. · Híbrido"),
             bullets: [
-                tr("Gathering and analysis of functional requirements for the development of institutional systems.", "Levantamiento y análisis de requerimientos funcionales para el desarrollo de sistemas institucionales."),
-                tr("High-fidelity prototypes and UML diagrams to define user flows.", "Diseño de prototipos de alta fidelidad y diagramas UML para definir flujos de usuario."),
-                tr("Technical documentation to ensure traceability and maintenance.", "Elaboración de documentación técnica para asegurar la trazabilidad y mantenimiento."),
+                tr("Gathered **functional requirements** through user interviews, review of existing systems, and team meetings.", "Levantamiento de **requerimientos funcionales** con entrevistas a usuarios, revisión de sistemas y reuniones con el equipo."),
+                tr("User stories and **Software Requirements Specifications (SRS)** for institutional systems.", "Historias de usuario y **Especificaciones de Requerimientos (SRS)** para sistemas institucionales."),
+                tr("**High-fidelity prototypes** in Figma and Axure, and UML diagrams for user flows and architecture.", "**Prototipos de alta fidelidad** en Figma y Axure, y diagramas UML de flujos y arquitectura."),
+                tr("Infographics and **video tutorials** that helped end users adopt the systems.", "Infografías y **videotutoriales** para que los usuarios finales adoptaran los sistemas."),
+                tr("Technical documentation to ensure **traceability and maintenance**.", "Elaboración de documentación técnica para asegurar la **trazabilidad y mantenimiento**."),
             ],
             flower: { petals: 10, outer: pink, inner: rose, heart: ochre },
         },
@@ -58,7 +62,7 @@ function Trajectory() {
                                     <p className="mt-1 text-sm font-semibold text-foreground/75">Universidad Autónoma de Baja California</p>
                                     {item.bullets.length > 0 && (
                                         <ul className="mt-3 list-disc space-y-1 pl-4 text-[0.92rem] leading-relaxed text-foreground/75 marker:text-primary">
-                                            {item.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
+                                            {item.bullets.map((bullet) => <li key={bullet}>{rich(bullet)}</li>)}
                                         </ul>
                                     )}
                                 </div>
@@ -79,7 +83,20 @@ export default function More() {
     const [selected, setSelected] = useState<GalleryEvent | null>(null);
     const close = useCallback(() => setSelected(null), []);
 
-    const skills = [tr("Analysis & design", "Análisis & diseño"), "React", "Next.js", "TypeScript", "UX / UI", "Figma"];
+    const seeds = [
+        { name: tr("Languages", "Lenguajes"), flower: { petals: 10, outer: pink, inner: rose, heart: ochre },
+            items: ["TypeScript", "JavaScript", "Python", "C/C++", "Java"] },
+        { name: "Frameworks", flower: { petals: 8, outer: ochre, inner: cream, heart: rose },
+            items: ["React", "Next.js", "NestJS", "React Native", "Spring Boot", "Tailwind CSS", "Bootstrap"] },
+        { name: tr("Databases", "Bases de datos"), flower: { petals: 12, outer: sage, inner: cream, heart: ochre },
+            items: ["PostgreSQL", "SQL Server", "MySQL"] },
+        { name: tr("Cloud & DevOps", "Nube y DevOps"), flower: { petals: 9, outer: blush, inner: deep, heart: cream },
+            items: ["Azure", "Git", "Docker", "Vercel", "Railway"] },
+        { name: tr("Analysis & UX", "Análisis y UX"), flower: { petals: 8, outer: rose, inner: pink, heart: cream },
+            items: [tr("Requirements", "Requerimientos"), "SRS", "UML", "Figma", "Axure", "ISO 9241-11", "Design Thinking"] },
+        { name: tr("Management", "Gestión"), flower: { petals: 12, outer: ochre, inner: cream, heart: deep },
+            items: ["PMBOK", "ClickUp", "Trello", "Asana", "Slack"] },
+    ];
 
     return (
         <section id="about" className="relative overflow-hidden border-t border-foreground/20 bg-background-secondary px-6 py-28 sm:px-10">
@@ -106,26 +123,52 @@ export default function More() {
                         {tr("Hi, I'm ", "Hola, soy ")}<em className="pr-1 text-primary">Danna</em>
                     </h3>
                     <p className="mt-6 leading-relaxed text-foreground/80">
-                        {tr(
-                            "Software Engineer with over a year of experience in analysis and design. I have developed web and mobile systems end-to-end. What I enjoy most about my career is understanding how people think and what they need when using a system, which is why I also have a strong interest in usability evaluation.",
-                            "Ingeniera en Software con más de un año de experiencia en análisis y diseño. He desarrollado sistemas web y móviles end-to-end. Lo que más me gusta de mi carrera es entender cómo piensan y qué necesitan las personas que usan un sistema, por eso también tengo un gran interés en la evaluación de usabilidad."
-                        )}
+                        {rich(tr(
+                            "Software Engineer with full-stack experience and **over a year in systems analysis and design**. I have shipped web and mobile projects end-to-end. What I enjoy most about my career is understanding how people think and what they need when using a system, which is why I also have a strong interest in **usability evaluation.**",
+                            "Ingeniera en Software con experiencia full-stack y **más de un año en análisis y diseño de sistemas**. He entregado proyectos web y móviles end-to-end. Lo que más me gusta de mi carrera es entender cómo piensan y qué necesitan las personas que usan un sistema, por eso también tengo un gran interés en la **evaluación de usabilidad.**"
+                        ))}
                     </p>
                     <p className="mt-4 leading-relaxed text-foreground/80">
-                        {tr(
-                            "Outside of work, I love participating in hackathons and competitive programming contests: they are a great challenge for solving complex problems and keep learning.",
-                            "Fuera del trabajo, me encanta participar en hackatones y concursos de programación competitiva: son un buen reto para resolver problemas complejos y seguir aprendiendo."
-                        )}
-                    </p>
-                    <ol className="mt-8 grid border-t border-foreground/30 sm:grid-cols-2 sm:gap-x-8">
-                        {skills.map((skill, i) => (
-                            <li key={skill} className="group flex items-baseline gap-4 border-b border-foreground/20 py-3">
-                                <span className="font-mono text-[0.68rem] text-primary">N.º 0{i + 1}</span>
-                                <span className="font-serif text-2xl text-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:italic group-hover:text-primary">{skill}</span>
-                            </li>
+                        {rich(tr(
+                            "Outside of work, I love participating in **hackathons and competitive programming contests**: they are a great challenge for solving complex problems and keep learning.",
+                            "Fuera del trabajo, me encanta participar en **hackatones y concursos de programación competitiva**: son un buen reto para resolver problemas complejos y seguir aprendiendo."
                         ))}
-                    </ol>
+                    </p>
                 </Reveal>
+            </div>
+
+            <div className="mx-auto mt-28 max-w-6xl">
+                <h3 className="text-center font-serif text-4xl italic text-foreground sm:text-5xl">{tr("What I grow with", "Con qué cultivo")}</h3>
+                <ul className="mt-14 flex flex-wrap justify-center gap-6">
+                    {seeds.map((seed, i) => (
+                        <motion.li
+                            key={seed.name}
+                            initial={{ opacity: 0, y: 50 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, amount: 0.3 }}
+                            transition={{ duration: 0.6, delay: (i % 4) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                            className="group w-full max-w-[264px] rounded-b-md rounded-t-[132px] border border-foreground/30 bg-surface p-2 transition-colors duration-300 hover:border-primary"
+                        >
+                            {/* A greenhouse window, with the flower under the arch */}
+                            <div className="flex h-full flex-col items-center rounded-b-sm rounded-t-[124px] border border-foreground/15 px-3 pb-7 pt-6 text-center">
+                                {/* The flower stays still until the pointer is over its card */}
+                                <div className="relative h-20 w-20 [&_.herb-spin]:![animation-play-state:paused] group-hover:[&_.herb-spin]:![animation-play-state:running]">
+                                    <Blossom {...seed.flower} size={120} className="left-1/2 top-1/2 w-full" />
+                                </div>
+                                <h4 className="mt-3 font-serif text-2xl italic leading-tight text-foreground">{seed.name}</h4>
+                                <span aria-hidden="true" className="mt-3 h-px w-10 bg-primary transition-all duration-300 group-hover:w-24" />
+                                <ul className="mt-4 flex flex-wrap justify-center gap-x-2 gap-y-1 text-[0.9rem] leading-relaxed text-foreground/80">
+                                    {seed.items.map((item, j) => (
+                                        <li key={item} className="flex items-center gap-2 whitespace-nowrap">
+                                            {item}
+                                            {j < seed.items.length - 1 && <span aria-hidden="true" className="text-primary">·</span>}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </motion.li>
+                    ))}
+                </ul>
             </div>
 
             <Trajectory />
@@ -156,12 +199,13 @@ export default function More() {
                                     <span className="relative block aspect-[4/5] overflow-hidden">
                                         <Image src={event.image} alt={copy.title} fill sizes="240px" className="object-cover" />
                                     </span>
+                                    {copy.result && <Seal label={copy.result} className="-right-4 top-4 h-20 w-20 bg-[#fbf7ee]/95 text-[0.6rem] border-[#b0245a] text-[#b0245a]" />}
                                     <span className="mt-3 flex items-baseline justify-between gap-2">
                                         <span className="font-serif text-xl italic text-[#23201c]">{copy.title}</span>
                                         <span className="shrink-0 font-mono text-[0.62rem] uppercase text-[#23201c]/55">Fig. {i + 1}</span>
                                     </span>
                                     <span className="mt-0.5 block font-mono text-[0.62rem] font-medium uppercase text-[#b0245a]">
-                                        {copy.result ?? copy.subtitle}
+                                        {copy.subtitle}
                                     </span>
                                 </button>
                             </motion.li>

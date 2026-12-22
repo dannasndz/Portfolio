@@ -5,9 +5,13 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import Flower from "./Flower";
-import { galleryEn, type GalleryEvent } from "@/data/gallery";
+import Blossom, { herbarium } from "@/components/herbarium/Blossom";
+import Seal from "@/components/herbarium/Seal";
+import Tape from "@/components/herbarium/Tape";
+import { inkButton } from "@/components/herbarium/styles";
+import { galleryEn, galleryEvents, type GalleryEvent } from "@/data/gallery";
 import { useLang, useT } from "@/lib/i18n";
+import { rich } from "@/lib/rich";
 
 const subscribe = () => () => {};
 const useMounted = () => useSyncExternalStore(subscribe, () => true, () => false);
@@ -45,6 +49,15 @@ export default function GalleryModal({ event: baseEvent, onClose }: GalleryModal
 
     if (!mounted) return null;
 
+    const figure = event ? galleryEvents.findIndex((item) => item.id === event.id) + 1 : 0;
+    const record = event
+        ? [
+              { term: tr("Role", "Participación"), value: event.role },
+              { term: tr("Date", "Fecha"), value: event.date },
+              { term: tr("Result", "Resultado"), value: event.result },
+          ].filter((row) => row.value)
+        : [];
+
     return createPortal(
         <AnimatePresence>
             {event && (
@@ -66,109 +79,69 @@ export default function GalleryModal({ event: baseEvent, onClose }: GalleryModal
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby={`gallery-${event.id}-title`}
-                        initial={{ opacity: 0, y: 26, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 16, scale: 0.98 }}
-                        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-md border border-foreground/25 bg-surface shadow-[0_50px_120px_-40px_rgba(42,28,34,0.5)]"
+                        initial={{ opacity: 0, y: 40, rotate: -2 }}
+                        animate={{ opacity: 1, y: 0, rotate: 0 }}
+                        exit={{ opacity: 0, y: 20, rotate: 1 }}
+                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                        className="relative w-full max-w-lg border border-foreground/25 bg-surface p-3 shadow-[0_50px_120px_-40px_rgba(35,32,28,0.7)] md:max-w-4xl"
                     >
+                        <Tape className="-left-4 -top-3 z-10 -rotate-[24deg]" />
+
                         <button
                             ref={closeRef}
                             type="button"
                             onClick={onClose}
                             aria-label={tr("Close", "Cerrar")}
-                            className="absolute right-4 top-4 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-line bg-background/80 text-foreground/60 backdrop-blur transition-colors duration-200 hover:border-primary/50 hover:text-primary"
+                            className="absolute -right-2 -top-3 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-foreground text-background shadow-lg transition-colors duration-200 hover:bg-primary"
                         >
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="h-4 w-4">
                                 <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
                             </svg>
                         </button>
 
-                        <div className="relative aspect-[16/10] w-full shrink-0">
-                            <Image
-                                src={event.image}
-                                alt={event.title}
-                                fill
-                                sizes="(max-width: 1024px) 100vw, 32rem"
-                                className="object-cover"
-                            />
-                        </div>
+                        <div className="grid max-h-[84vh] overflow-y-auto overscroll-contain border border-foreground/15 md:grid-cols-[0.9fr_1.1fr]">
+                            <figure className="flex flex-col p-4 md:border-r md:border-foreground/15 md:p-6">
+                                <div className="relative aspect-[4/3] w-full overflow-hidden border border-foreground/20 md:aspect-[4/5]">
+                                    <Image src={event.image} alt={event.title} fill sizes="(max-width: 768px) 100vw, 26rem" className="object-cover" />
+                                    {event.result && <Seal label={event.result} className="right-3 top-3" />}
+                                </div>
+                                <figcaption className="mt-3 flex items-baseline justify-between gap-3 border-t border-foreground/20 pt-3">
+                                    <span className="font-serif text-xl italic text-foreground">Fig. {figure}</span>
+                                    <span className="font-mono text-[0.68rem] uppercase text-foreground/60">Col. D. Sandez</span>
+                                </figcaption>
+                            </figure>
 
-                        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-                            <div className="relative px-7 py-6">
-                                <Flower className="pointer-events-none absolute -right-3 -top-3 h-16 w-16 text-primary/10" />
-
-                                {event.result && (
-                                    <span className="inline-flex items-center gap-1.5 rounded-md border border-accent/50 bg-accent/10 px-2 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.12em] text-foreground">
-                                        <Flower className="h-3 w-3" />
-                                        {event.result}
-                                    </span>
-                                )}
-
-                                <h3
-                                    id={`gallery-${event.id}-title`}
-                                    className="mt-2 font-serif text-3xl font-medium italic text-foreground"
-                                >
+                            <div className="flex flex-col justify-center px-5 pb-8 pt-2 md:px-9 md:py-10">
+                                <p className="font-mono text-[0.7rem] font-medium uppercase tracking-[0.12em] text-primary">{event.subtitle}</p>
+                                <h3 id={`gallery-${event.id}-title`} className="mt-3 font-serif text-4xl leading-none text-foreground sm:text-5xl">
                                     {event.title}
                                 </h3>
-                                <p className="mt-1 text-[0.78rem] font-semibold uppercase tracking-[0.12em] text-primary/80">
-                                    {event.subtitle}
-                                </p>
-                                <p className="mt-3 break-words text-[0.92rem] leading-relaxed text-foreground/60">
-                                    {event.description}
-                                </p>
+                                <p className="mt-5 break-words text-[0.95rem] leading-relaxed text-foreground/75">{rich(event.description)}</p>
 
-                                {(event.role || event.date || event.result) && (
-                                    <dl className="mt-5 grid grid-cols-1 gap-4 border-t border-line/60 pt-5 sm:grid-cols-2">
-                                        {event.role && (
-                                            <div>
-                                                <dt className="text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-foreground/40">
-                                                    {tr("Role", "Participación")}
-                                                </dt>
-                                                <dd className="mt-1 text-[0.85rem] text-foreground/70">
-                                                    {event.role}
-                                                </dd>
+                                {record.length > 0 && (
+                                    <dl className="mt-6 border-t border-foreground/20">
+                                        {record.map((row) => (
+                                            <div key={row.term} className="grid grid-cols-[7.5rem_1fr] items-baseline gap-2 border-b border-foreground/20 py-2.5">
+                                                <dt className="font-mono text-[0.68rem] uppercase text-primary">{row.term}</dt>
+                                                <dd className="text-sm text-foreground/80">{row.value}</dd>
                                             </div>
-                                        )}
-                                        {event.date && (
-                                            <div>
-                                                <dt className="text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-foreground/40">
-                                                    {tr("Date", "Fecha")}
-                                                </dt>
-                                                <dd className="mt-1 text-[0.85rem] text-foreground/70">
-                                                    {event.date}
-                                                </dd>
-                                            </div>
-                                        )}
-                                        {event.result && (
-                                            <div>
-                                                <dt className="text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-foreground/40">
-                                                    {tr("Result", "Resultado")}
-                                                </dt>
-                                                <dd className="mt-1 text-[0.85rem] font-semibold text-primary">
-                                                    {event.result}
-                                                </dd>
-                                            </div>
-                                        )}
+                                        ))}
                                     </dl>
                                 )}
 
-                                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                                    {event.link && (
-                                        <Link
-                                            href={event.link}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-[0.85rem] font-semibold text-background shadow-[0_16px_34px_-18px_var(--color-primary)] transition-colors duration-200 hover:bg-secondary"
-                                        >
-                                            {tr("See more", "Ver más")}
-                                            <span aria-hidden="true">↗</span>
-                                        </Link>
-                                    )}
-                                   
-                                </div>
+                                {event.link && (
+                                    <Link href={event.link} target="_blank" rel="noreferrer" className={`${inkButton} mt-7 self-start px-6 py-3 text-sm`}>
+                                        {tr("See more", "Ver más")} <span aria-hidden="true">↗</span>
+                                    </Link>
+                                )}
                             </div>
                         </div>
+
+                        {/* Winners get a flower pinned to the sheet */}
+                        {event.result && (
+                            <Blossom petals={10} outer={herbarium.pink} inner={herbarium.rose} heart={herbarium.ochre} size={150} delay={0.3}
+                                className="left-full top-full z-10 w-24 md:w-32" />
+                        )}
                     </motion.div>
                 </motion.div>
             )}
