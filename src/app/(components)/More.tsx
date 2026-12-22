@@ -197,7 +197,7 @@ export default function More() {
                                 <Tape className="-top-3 left-1/2 -translate-x-1/2 -rotate-3" />
                                 <button type="button" onClick={() => setSelected(event)} className="block w-full cursor-pointer border border-[#23201c]/25 bg-[#fbf7ee] p-3 pb-4 text-left shadow-[0_28px_44px_-28px_rgba(35,32,28,0.8)]">
                                     <span className="relative block aspect-[4/5] overflow-hidden">
-                                        <Image src={event.image} alt={copy.title} fill sizes="240px" className="object-cover" />
+                                        <Image src={event.image} alt={copy.title} fill sizes="240px" className="object-cover" style={{ objectPosition: event.focus }} />
                                     </span>
                                     {copy.result && <Seal label={copy.result} className="-right-4 top-4 h-20 w-20 bg-[#fbf7ee]/95 text-[0.6rem] border-[#b0245a] text-[#b0245a]" />}
                                     <span className="mt-3 flex items-baseline justify-between gap-2">
