@@ -102,7 +102,7 @@ export default function GalleryModal({ event: baseEvent, onClose }: GalleryModal
                         <div className="grid max-h-[84vh] overflow-y-auto overscroll-contain border border-foreground/15 md:grid-cols-[0.9fr_1.1fr]">
                             <figure className="flex flex-col p-4 md:border-r md:border-foreground/15 md:p-6">
                                 <div className="relative aspect-[4/3] w-full overflow-hidden border border-foreground/20 md:aspect-[4/5]">
-                                    <Image src={event.image} alt={event.title} fill sizes="(max-width: 768px) 100vw, 26rem" className="object-cover" />
+                                    <Image src={event.image} alt={event.title} fill sizes="(max-width: 768px) 100vw, 26rem" className="object-cover" style={{ objectPosition: event.focus }} />
                                     {event.result && <Seal label={event.result} className="right-3 top-3" />}
                                 </div>
                                 <figcaption className="mt-3 flex items-baseline justify-between gap-3 border-t border-foreground/20 pt-3">

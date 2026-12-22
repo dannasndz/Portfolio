@@ -1,6 +1,8 @@
 export type GalleryEvent = {
     id: string;
     image: string;
+    /** CSS object-position, for photos whose faces would be cropped when centred. */
+    focus?: string;
     title: string;
     subtitle: string;
     description: string;
@@ -48,6 +50,7 @@ export const galleryEvents: GalleryEvent[] = [
         id: "coder-bloom-first",
         link: "https://coderbloom.com/",
         image: "/img5.jpeg",
+        focus: "center 25%",
         title: "Coder Bloom",
         subtitle: "Programación competitiva",
         description:
