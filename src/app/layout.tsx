@@ -60,7 +60,7 @@ export default function RootLayout({
       className={`${instrumentSerif.variable} ${jetbrains.variable} ${instrument.variable}`}
     >
       <body className="antialiased transition-colors duration-300">
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="herbarium-theme">
           <Navbar />
           <main id="main-content">{children}</main>
           <Footer />
