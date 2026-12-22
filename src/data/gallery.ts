@@ -58,6 +58,16 @@ export const galleryEvents: GalleryEvent[] = [
         role: "Participante",
         result: "1er lugar",
     },
+    {
+        id: "mexihc-2026",
+        image: "/img6.jpeg",
+        title: "MexIHC 2026",
+        subtitle: "Presentación del artículo",
+        description:
+            "Día de la presentación del artículo sobre Stilo, del que soy coautora, en la 11.ª Conferencia Mexicana de Interacción Humano-Computadora, en Ensenada, B.C.",
+        date: "Octubre 2026",
+        role: "Coautora",
+    },
 ];
 
 export type GalleryText = {
@@ -66,6 +76,7 @@ export type GalleryText = {
     description: string;
     role?: string;
     result?: string;
+    date?: string;
 };
 
 export const galleryEn: Record<string, GalleryText> = {
@@ -105,5 +116,13 @@ export const galleryEn: Record<string, GalleryText> = {
             "First place at the Coder Bloom hackathon, collaborating on the design and development of a solution for the challenge.",
         role: "Participant",
         result: "1st place",
+    },
+    "mexihc-2026": {
+        title: "MexIHC 2026",
+        subtitle: "Paper presentation",
+        description:
+            "The day we presented the paper about Stilo, which I co-authored, at the 11th Mexican International Conference on Human-Computer Interaction in Ensenada, B.C.",
+        role: "Co-author",
+        date: "October 2026",
     },
 };
