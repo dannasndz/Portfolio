@@ -26,7 +26,7 @@ export default function Ribbon() {
 
     return (
         <div className="relative z-10 -mb-8 overflow-hidden py-10">
-            <div className="-mx-6 -rotate-2 bg-gradient-to-r from-primary via-lilac to-secondary py-4 text-background shadow-2xl">
+            <div className="-mx-6 -rotate-2 bg-foreground py-4 text-background shadow-2xl">
                 <Track items={words} />
             </div>
             <div className="-mx-6 -mt-3 rotate-1 border-y border-line bg-surface/90 py-3 text-foreground/60 backdrop-blur">

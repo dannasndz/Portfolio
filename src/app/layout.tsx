@@ -1,13 +1,19 @@
 import "./globals.css";
-import { Fraunces, Instrument_Sans } from "next/font/google";
+import { Instrument_Serif, JetBrains_Mono, Instrument_Sans } from "next/font/google";
 import { ThemeProvider } from "../components/ThemeProvider";
 import Footer from "./(components)/Footer";
 import Navbar from "./(components)/Navbar";
 
-const fraunces = Fraunces({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  variable: "--font-instrument-serif",
   style: ["normal", "italic"],
+  weight: "400",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
 });
 
 const instrument = Instrument_Sans({
@@ -50,10 +56,10 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${fraunces.variable} ${instrument.variable}`}
+      className={`${instrumentSerif.variable} ${jetbrains.variable} ${instrument.variable}`}
     >
       <body className="antialiased transition-colors duration-300">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <Navbar />
           <main id="main-content">{children}</main>
           <Footer />

@@ -1,178 +1,81 @@
 'use client'
-import type { MouseEvent, PointerEvent } from "react";
 import Link from "next/link";
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import Bloom from "@/components/night/Bloom";
-import Fireflies from "@/components/night/Fireflies";
-import Meadow from "@/components/night/Meadow";
-import PlantedFlowers, { plantFlower, usePlanted } from "@/components/night/PlantedFlowers";
-import Butterfly from "@/components/Butterfly";
-import { clearFlowers } from "@/lib/gardenStore";
+import { motion } from "motion/react";
+import Blossom, { herbarium, type BlossomProps } from "@/components/herbarium/Blossom";
 import { useT } from "@/lib/i18n";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-const rise = (delay: number) => ({
-    initial: { opacity: 0, y: 34, filter: "blur(10px)" },
-    animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-    transition: { duration: 1, delay, ease: EASE },
+const rise = (delay: number, y = 50) => ({
+    initial: { opacity: 0, y },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.9, delay, ease: EASE },
 });
 
-/** Glass greenhouse arch whose frame draws itself on load. */
-function Greenhouse() {
-    const lines = [
-        "M30 620 V250 C30 120 122 20 250 20 C378 20 470 120 470 250 V620",
-        "M62 620 V254 C62 138 142 54 250 54 C358 54 438 138 438 254 V620",
-        "M250 20 V620",
-        "M140 62 V620",
-        "M360 62 V620",
-        "M30 250 H470",
-        "M30 440 H470",
-        "M8 620 H492",
-    ];
-    return (
-        <svg viewBox="0 0 500 620" aria-hidden="true" className="absolute inset-0 h-full w-full text-foreground/20">
-            <path d="M30 620 V250 C30 120 122 20 250 20 C378 20 470 120 470 250 V620 Z" className="fill-lilac/[0.05]" />
-            {lines.map((d, i) => (
-                <motion.path
-                    key={d}
-                    d={d}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={i === 0 ? 2.5 : 1}
-                    initial={{ pathLength: 0 }}
-                    animate={{ pathLength: 1 }}
-                    transition={{ duration: 2.2, delay: 0.2 + i * 0.12, ease: "easeInOut" }}
-                />
-            ))}
-        </svg>
-    );
-}
+const { cream, rose, deep, pink, blush, sage, ochre } = herbarium;
+
+// Positions are the flower centres. From `lg` up they follow the 1440×900 Figma frame;
+// below that the flowers move to the corners so they never cover the text.
+const flowers: BlossomProps[] = [
+    { size: 500, petals: 10, outer: pink, inner: rose, heart: ochre, delay: 0.2,
+        className: "left-[-2%] top-[15%] w-[34vw] lg:left-[-0.7%] lg:top-[47.8%] lg:w-[min(34.7vw,55.6vh)]" },
+    { size: 470, petals: 8, outer: rose, inner: pink, heart: cream, delay: 0.35, reverse: true,
+        className: "left-[102%] top-[17%] w-[32vw] lg:left-[101.5%] lg:top-[36.7%] lg:w-[min(32.6vw,52.2vh)]" },
+    { size: 380, petals: 12, outer: ochre, inner: cream, heart: deep, delay: 0.55, reverse: true,
+        className: "left-[9%] top-[98%] w-[52vw] max-w-[360px] lg:left-[13.2%] lg:top-[98.9%] lg:w-[min(26.4vw,42.2vh)] lg:max-w-none" },
+    { size: 430, petals: 10, outer: blush, inner: deep, heart: ochre, delay: 0.7,
+        className: "left-[91%] top-[98%] w-[56vw] max-w-[390px] lg:left-[86.1%] lg:top-[98.7%] lg:w-[min(29.9vw,47.8vh)] lg:max-w-none" },
+    { size: 120, petals: 6, outer: rose, inner: blush, heart: ochre, delay: 1.1,
+        className: "hidden lg:block lg:left-[18.2%] lg:top-[21.1%] lg:w-[min(8.3vw,13.3vh)]" },
+    { size: 96, petals: 8, outer: ochre, inner: cream, heart: rose, delay: 1.3, reverse: true,
+        className: "hidden lg:block lg:left-[79.9%] lg:top-[19.8%] lg:w-[min(6.7vw,10.7vh)]" },
+    { size: 130, petals: 8, outer: sage, inner: cream, heart: ochre, delay: 1.5,
+        className: "left-[39%] top-[96%] w-[15vw] max-w-[110px] lg:left-[29.2%] lg:top-[93.6%] lg:w-[min(9vw,14.4vh)] lg:max-w-none" },
+    { size: 100, petals: 6, outer: rose, inner: blush, heart: cream, delay: 1.7, reverse: true,
+        className: "left-[61%] top-[96%] w-[12vw] max-w-[90px] lg:left-[70.3%] lg:top-[94.4%] lg:w-[min(6.9vw,11.1vh)] lg:max-w-none" },
+];
 
 export default function Hero() {
     const tr = useT();
-    const planted = usePlanted();
-
-    // Pointer parallax for the flower.
-    const px = useMotionValue(0);
-    const py = useMotionValue(0);
-    const sx = useSpring(px, { stiffness: 60, damping: 18 });
-    const sy = useSpring(py, { stiffness: 60, damping: 18 });
-    const flowerX = useTransform(sx, (v) => v * 36);
-    const flowerY = useTransform(sy, (v) => v * 28);
-    const glassX = useTransform(sx, (v) => v * -14);
-    const tiltX = useTransform(sy, (v) => v * -12);
-    const tiltY = useTransform(sx, (v) => v * 12);
-
-    const handlePointer = (event: PointerEvent<HTMLElement>) => {
-        const box = event.currentTarget.getBoundingClientRect();
-        px.set((event.clientX - box.left) / box.width - 0.5);
-        py.set((event.clientY - box.top) / box.height - 0.5);
-    };
-
-    const handleClick = (event: MouseEvent<HTMLElement>) => {
-        if ((event.target as HTMLElement).closest("a, button")) return;
-        const box = event.currentTarget.getBoundingClientRect();
-        plantFlower(((event.clientX - box.left) / box.width) * 100);
-    };
-
-    const stats = [
-        { value: "2×", label: tr("first place at hackathons", "primer lugar en hackatones") },
-        { value: "1+", label: tr("year of experience", "año de experiencia") },
-        { value: "4", label: tr("featured projects", "proyectos destacados") },
-    ];
 
     return (
         <section
             id="hero"
-            onPointerMove={handlePointer}
-            onClick={handleClick}
-            className="night-sky relative isolate flex min-h-[100svh] items-center overflow-hidden px-6 pb-44 pt-28 sm:px-10"
+            className="relative isolate flex min-h-[max(100svh,640px)] items-center justify-center overflow-hidden bg-background px-6 pb-48 pt-32 text-center lg:pb-12 lg:pt-24"
         >
-            <Fireflies count={36} />
+            {flowers.map((flower, i) => (
+                <Blossom key={i} {...flower} />
+            ))}
 
-            <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-                <div>
-                    <motion.p {...rise(0.1)} className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/50 px-4 py-2 text-[0.62rem] font-semibold uppercase tracking-[0.26em] text-foreground/70 backdrop-blur">
-                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-secondary" />
-                        {tr("Software engineer · Baja California", "Ingeniera en software · Baja California")}
-                    </motion.p>
+            <div className="relative z-10 flex flex-col items-center">
+                <motion.p {...rise(0.3, 30)} className="max-w-xs font-mono text-[0.68rem] font-medium uppercase leading-relaxed tracking-[0.14em] text-primary sm:max-w-none sm:text-sm">
+                    {tr("Software engineer  ·  Baja California", "Ingeniera en software  ·  Baja California")}
+                </motion.p>
 
-                    <h1 className="mt-7 font-serif text-[3.1rem] font-light leading-[0.96] tracking-[-0.02em] text-foreground sm:text-[4.6rem] lg:text-[5.6rem]">
-                        <motion.span className="block" {...rise(0.2)}>
-                            {tr("I grow ideas", "Cultivo ideas")}
-                        </motion.span>
-                        <motion.span className="block" {...rise(0.34)}>
-                            {tr("that ", "que ")}
-                            <em className="text-glam pr-2 font-medium">{tr("bloom", "florecen")}</em>
-                        </motion.span>
-                        <motion.span className="block" {...rise(0.48)}>
-                            {tr("into code.", "en código.")}
-                        </motion.span>
-                    </h1>
+                <h1 className="mt-5 font-serif leading-none tracking-[-0.02em] text-foreground">
+                    <motion.span {...rise(0.45)} className="block text-[12vw] lg:text-[min(9.4vw,15.1vh)]">
+                        {tr("Software that takes", "Software que echa")}
+                    </motion.span>
+                    <motion.span {...rise(0.7, 90)} className="block pr-[0.04em] text-[31vw] italic leading-[0.95] text-primary sm:text-[26vw] lg:text-[min(16.7vw,26.7vh)]">
+                        {tr("root.", "raíces.")}
+                    </motion.span>
+                </h1>
 
-                    <motion.p {...rise(0.62)} className="mt-7 max-w-md text-base leading-relaxed text-foreground/65">
-                        {tr(
-                            "I'm Danna Sandez. I analyze, design and build digital systems with a focus on frontend and user experience.",
-                            "Soy Danna Sandez. Analizo, diseño y construyo sistemas digitales con enfoque en frontend y experiencia de usuario."
-                        )}
-                    </motion.p>
+                <motion.p {...rise(1, 30)} className="mt-5 max-w-[32rem] text-base leading-relaxed text-foreground/80 sm:text-xl">
+                    {tr(
+                        "I analyze, design and build web and mobile systems with the people who will use them in mind.",
+                        "Analizo, diseño y construyo sistemas web y móviles pensando en las personas que van a usarlos."
+                    )}
+                </motion.p>
 
-                    <motion.div {...rise(0.74)} className="mt-8 flex flex-wrap gap-3">
-                        <Link href="#projects" className="shine inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary to-lilac px-7 py-4 text-[0.85rem] font-semibold text-background shadow-[0_18px_40px_-16px_var(--color-primary)] transition-transform duration-300 hover:-translate-y-1">
-                            {tr("Visit the greenhouse", "Visitar el invernadero")} <span aria-hidden="true">↓</span>
-                        </Link>
-                        <Link href="https://www.linkedin.com/in/dannasandez/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/40 px-6 py-4 text-[0.85rem] font-semibold text-foreground/80 backdrop-blur transition-colors hover:border-primary/60 hover:text-primary">
-                            LinkedIn <span aria-hidden="true">↗</span>
-                        </Link>
-                    </motion.div>
-
-                    <motion.dl {...rise(0.9)} className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
-                        {stats.map((stat) => (
-                            <div key={stat.label} className="flex flex-col-reverse">
-                                <dt className="mt-1 max-w-[9rem] text-[0.6rem] font-semibold uppercase leading-relaxed tracking-[0.18em] text-foreground/45">{stat.label}</dt>
-                                <dd className="font-serif text-4xl italic text-primary">{stat.value}</dd>
-                            </div>
-                        ))}
-                    </motion.dl>
-                </div>
-
-                <div className="relative mx-auto aspect-[500/620] w-full max-w-[440px] [perspective:900px]">
-                    <div aria-hidden="true" className="drift absolute left-1/2 top-[14%] h-56 w-56 -translate-x-1/2 rounded-full bg-primary/30 blur-[90px]" />
-                    <motion.div style={{ x: glassX }} className="absolute inset-0">
-                        <Greenhouse />
-                    </motion.div>
-
-                    <motion.div style={{ x: flowerX, y: flowerY, rotateX: tiltX, rotateY: tiltY }} className="absolute inset-x-[6%] top-[12%]">
-                        <div className="floaty">
-                            <Bloom variant="peony" tone="rose" delay={0.5} className="w-full drop-shadow-[0_0_45px_color-mix(in_srgb,var(--color-primary)_45%,transparent)]" />
-                        </div>
-                    </motion.div>
-
-                    <div className="flutter-soft absolute -left-2 top-[24%] w-10"><Butterfly className="wingbeat w-full text-lilac" /></div>
-                    <div className="flutter-soft absolute right-2 top-[64%] w-8 [animation-delay:-2s]"><Butterfly className="wingbeat w-full text-accent" /></div>
-
-                    <motion.div {...rise(1.6)} className="absolute bottom-[10%] right-0">
-                        <div className="floaty rounded-2xl border border-line bg-surface/70 px-4 py-3 shadow-2xl backdrop-blur-xl [animation-delay:-3s]">
-                            <p className="text-[0.55rem] font-bold uppercase tracking-[0.2em] text-accent">{tr("1st place", "1er lugar")}</p>
-                            <p className="mt-1 font-serif text-lg italic text-foreground">NASA Space Apps</p>
-                        </div>
-                    </motion.div>
-                </div>
-            </div>
-
-            <Meadow />
-            <PlantedFlowers />
-
-            <div className="absolute bottom-28 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-foreground/50">
-                <button type="button" onClick={() => plantFlower(Math.random() * 100)} className="cursor-pointer rounded-full border border-line bg-surface/60 px-4 py-2 backdrop-blur transition-colors hover:border-primary/60 hover:text-primary">
-                    ✿ {tr("Click to plant a flower", "Haz clic y planta una flor")}
-                </button>
-                {planted.length > 0 && (
-                    <button type="button" onClick={clearFlowers} className="cursor-pointer rounded-full border border-line bg-surface/60 px-3 py-2 backdrop-blur transition-colors hover:text-primary">
-                        {tr("Clear", "Limpiar")} ({planted.length})
-                    </button>
-                )}
+                <motion.div {...rise(1.2, 30)} className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+                    <Link href="#projects" className="inline-flex items-center gap-2 rounded-full bg-foreground px-8 py-4 text-base font-semibold text-background transition-colors duration-200 hover:bg-primary">
+                        {tr("View projects", "Ver proyectos")} <span aria-hidden="true">→</span>
+                    </Link>
+                    <a href="/cv.pdf" download className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-foreground/60 bg-background/60 px-8 py-4 text-base font-semibold text-foreground transition-colors duration-200 hover:border-primary hover:text-primary">
+                        {tr("Download CV", "Descargar CV")} <span aria-hidden="true">↓</span>
+                    </a>
+                </motion.div>
             </div>
         </section>
     );
