@@ -1,17 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
 import { motion } from "motion/react";
 import ThemeToggle from "@/components/ThemeButton";
 import LanguageToggle from "@/components/LanguageToggle";
+import SectionButton from "@/components/SectionButton";
 import { useLang, useT } from "@/lib/i18n";
 
-const navItems = [
-    { href: "#projects", sectionId: "projects" },
-    { href: "#about", sectionId: "about" },
-    { href: "#contact", sectionId: "contact" },
-];
+const sectionIds = ["projects", "about", "contact"];
 
 const subscribeScroll = (notify: () => void) => {
     window.addEventListener("scroll", notify, { passive: true });
@@ -49,7 +45,6 @@ export default function Navbar() {
     }, [isOpen]);
 
     useEffect(() => {
-        const sectionIds = navItems.map(item => item.sectionId);
         const observer = new IntersectionObserver(
             (entries) => {
                 const visible = entries
@@ -89,8 +84,8 @@ export default function Navbar() {
                 className="relative mx-auto max-w-[1440px] px-5 sm:px-10 lg:px-14"
             >
                 <div className={`flex items-center justify-between gap-4 transition-[height] duration-300 ${scrolled ? "h-16" : "h-20 lg:h-[88px]"}`}>
-                    <Link
-                        href="#hero"
+                    <SectionButton
+                        section="hero"
                         onClick={() => { setActiveSection(""); setIsOpen(false); }}
                         className="flex shrink-0 items-baseline gap-10"
                     >
@@ -100,21 +95,21 @@ export default function Navbar() {
                         <span className="hidden font-mono text-[0.72rem] uppercase text-foreground/55 xl:block">
                             {tr("Digital herbarium · vol. 2026", "Herbario digital · vol. 2026")}
                         </span>
-                    </Link>
+                    </SectionButton>
 
                     <div className="hidden items-center gap-6 md:flex">
                         <div className="flex items-center gap-6 lg:gap-9">
-                            {navItems.map((item) => (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    onClick={() => handleNavClick(item.sectionId)}
+                            {sectionIds.map((id) => (
+                                <SectionButton
+                                    key={id}
+                                    section={id}
+                                    onClick={() => handleNavClick(id)}
                                     className={`text-[0.95rem] font-semibold underline-offset-8 transition-colors duration-200 hover:text-primary ${
-                                        activeSection === item.sectionId ? "text-primary underline" : "text-foreground"
+                                        activeSection === id ? "text-primary underline" : "text-foreground"
                                     }`}
                                 >
-                                    {labels[item.sectionId]}
-                                </Link>
+                                    {labels[id]}
+                                </SectionButton>
                             ))}
                         </div>
                         <LanguageToggle />
@@ -152,21 +147,21 @@ export default function Navbar() {
                 }`}
             >
                 <div className="flex flex-col gap-1 p-4">
-                    {navItems.map((item) => {
-                        const isActive = activeSection === item.sectionId;
+                    {sectionIds.map((id) => {
+                        const isActive = activeSection === id;
                         return (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                onClick={() => handleNavClick(item.sectionId)}
-                                className={`rounded-2xl px-4 py-3 text-base font-medium transition-colors duration-200 ${
+                            <SectionButton
+                                key={id}
+                                section={id}
+                                onClick={() => handleNavClick(id)}
+                                className={`rounded-2xl px-4 py-3 text-left text-base font-medium transition-colors duration-200 ${
                                     isActive
                                         ? "bg-primary/10 text-primary"
                                         : "text-foreground/70 hover:bg-foreground/[0.04] hover:text-foreground"
                                 }`}
                             >
-                                {labels[item.sectionId]}
-                            </Link>
+                                {labels[id]}
+                            </SectionButton>
                         );
                     })}
                     <div className="mt-2 flex items-center gap-3 border-t border-line px-2 pt-4">

@@ -1,7 +1,7 @@
 'use client'
-import Link from "next/link";
 import { motion } from "motion/react";
 import Blossom, { herbarium, type BlossomProps } from "@/components/herbarium/Blossom";
+import SectionButton from "@/components/SectionButton";
 import { useT } from "@/lib/i18n";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -69,9 +69,9 @@ export default function Hero() {
                 </motion.p>
 
                 <motion.div {...rise(1.2, 30)} className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-                    <Link href="#projects" className="inline-flex items-center gap-2 rounded-full bg-foreground px-8 py-4 text-base font-semibold text-background transition-colors duration-200 hover:bg-primary">
+                    <SectionButton section="projects" className="inline-flex items-center gap-2 rounded-full bg-foreground px-8 py-4 text-base font-semibold text-background transition-colors duration-200 hover:bg-primary">
                         {tr("View projects", "Ver proyectos")} <span aria-hidden="true">→</span>
-                    </Link>
+                    </SectionButton>
                     <a href="/cv.pdf" download className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-foreground/60 bg-background/60 px-8 py-4 text-base font-semibold text-foreground transition-colors duration-200 hover:border-primary hover:text-primary">
                         {tr("Download CV", "Descargar CV")} <span aria-hidden="true">↓</span>
                     </a>

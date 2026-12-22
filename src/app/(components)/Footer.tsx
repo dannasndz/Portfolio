@@ -1,13 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import SectionButton from "@/components/SectionButton";
 import { useT } from "@/lib/i18n";
 
-const navItems = [
-    { href: "#projects", sectionId: "projects" },
-    { href: "#about", sectionId: "about" },
-    { href: "#contact", sectionId: "contact" },
-];
+const sectionIds = ["projects", "about", "contact"];
 
 export default function Footer() {
     const year = new Date().getFullYear();
@@ -22,15 +18,15 @@ export default function Footer() {
         <footer className="bg-band text-band-foreground">
             <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-10 lg:px-14">
                 <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-                    <Link href="#hero" className="font-serif text-4xl italic leading-none transition-opacity hover:opacity-80">
+                    <SectionButton section="hero" className="font-serif text-4xl italic leading-none transition-opacity hover:opacity-80">
                         Danna Sandez
-                    </Link>
+                    </SectionButton>
 
                     <nav className="flex flex-wrap items-center gap-x-8 gap-y-3 text-sm font-semibold">
-                        {navItems.map((item) => (
-                            <Link key={item.href} href={item.href} className="underline-offset-8 hover:underline">
-                                {labels[item.sectionId]}
-                            </Link>
+                        {sectionIds.map((id) => (
+                            <SectionButton key={id} section={id} className="underline-offset-8 hover:underline">
+                                {labels[id]}
+                            </SectionButton>
                         ))}
                         <a href="https://www.linkedin.com/in/dannasandez/" target="_blank" rel="noreferrer" className="underline-offset-8 hover:underline">
                             LinkedIn ↗
