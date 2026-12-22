@@ -107,7 +107,7 @@ export default function GalleryModal({ event: baseEvent, onClose }: GalleryModal
                                 </div>
                                 <figcaption className="mt-3 flex items-baseline justify-between gap-3 border-t border-foreground/20 pt-3">
                                     <span className="font-serif text-xl italic text-foreground">Fig. {figure}</span>
-                                    <span className="font-mono text-[0.68rem] uppercase text-foreground/60">Col. D. Sandez</span>
+                                    <span className="font-mono text-[0.68rem] uppercase text-foreground/60">{tr("By", "Por")} D. Sandez</span>
                                 </figcaption>
                             </figure>
 
