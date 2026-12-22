@@ -20,8 +20,8 @@ const species: Record<ProjectAccent, Flower & { text: string }> = {
     lilac: { petals: 9, outer: blush, inner: deep, heart: cream, text: "text-lilac" },
 };
 
-// Keep in step with the `lg:[@media(min-height:760px)]:sticky` class below.
-const STACK_QUERY = "(min-width: 1024px) and (min-height: 760px)";
+// Keep in step with the `lg:[@media(min-height:880px)]:sticky` class below.
+const STACK_QUERY = "(min-width: 1024px) and (min-height: 880px)";
 
 function useStacked() {
     return useSyncExternalStore(
@@ -80,7 +80,7 @@ function Sheet({ project, index, progress, stacked }: SheetProps) {
     ];
 
     return (
-        <li className="lg:[@media(min-height:760px)]:sticky" style={{ top: `${92 + index * 22}px` }}>
+        <li className="lg:[@media(min-height:880px)]:sticky" style={{ top: `${92 + index * 22}px` }}>
             <motion.article
                 style={{ scale: stacked ? scale : 1, transformOrigin: "top center" }}
                 initial={{ opacity: 0, y: 70 }}
@@ -117,6 +117,16 @@ function Sheet({ project, index, progress, stacked }: SheetProps) {
                                 </div>
                             ))}
                         </dl>
+                        {copy.publication && (
+                            <div className="mt-4 border border-primary/40 p-4">
+                                <p className="font-mono text-[0.68rem] font-medium uppercase text-primary">
+                                    ★ {tr("Co-author of a paper", "Coautora de un artículo")}
+                                </p>
+                                <p lang="en" className="mt-1.5 font-serif text-xl italic leading-snug text-foreground">{copy.publication.title}</p>
+                                <p className="mt-2 text-xs leading-relaxed text-foreground/75">{copy.publication.authors}</p>
+                                <p className="mt-1 text-xs leading-relaxed text-foreground/60">{tr("Presented at", "Presentado en")} {copy.publication.venue}</p>
+                            </div>
+                        )}
                         <Link href={copy.href} target="_blank" rel="noreferrer" className={`${inkButton} mt-6 self-start px-6 py-3 text-sm`}>
                             {tr("View project", "Ver proyecto")} <span aria-hidden="true">↗</span>
                         </Link>

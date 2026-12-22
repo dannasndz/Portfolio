@@ -12,6 +12,7 @@ export type Project = {
     href: string;
     image?: string;
     highlight?: string;
+    publication?: { title: string; authors: string; venue: string };
     accent: ProjectAccent;
     featured?: boolean;
 };
@@ -22,10 +23,15 @@ export const projects: Project[] = [
         title: "Stilo",
         tagline: "Moda que piensa contigo",
         description:
-            "Plataforma inteligente para la gestión de outfits y recomendación de prendas, que combina análisis de colorimetría, algoritmos de recomendación basados en embeddings y un asesor de imagen impulsado por inteligencia artificial.",
+            "Plataforma inteligente para la gestión de outfits y recomendación de prendas, que combina análisis de colorimetría, algoritmos de recomendación basados en embeddings y un asesor de imagen impulsado por inteligencia artificial. También realicé su evaluación de usabilidad.",
         category: "Inteligencia artificial · Mobile",
         stack: ["React Native", "Azure", "Expo", "TypeScript"],
-        role: "Diseño UX/UI · Desarrollo Full-Stack",
+        role: "Diseño UX/UI · Desarrollo Full-Stack · Evaluación de usabilidad",
+        publication: {
+            title: "Stilo: An Interactive Fashion Recommendation System Designed to Support Cognitive Load and Optimize Wardrobe Choices",
+            authors: "Danna Sandez, Fernando Haro, Hector Zatarain-Aceves y Karina Caro",
+            venue: "MexIHC 2026, 11.ª Conferencia Mexicana de Interacción Humano-Computadora · AMexIHC · Ensenada, B.C., 27–30 de octubre de 2026",
+        },
         year: "2025",
         href: "https://stilo.fharo.dev/",
         accent: "rose",
@@ -80,6 +86,7 @@ export type ProjectText = {
     category: string;
     role: string;
     highlight?: string;
+    publication?: { title: string; authors: string; venue: string };
 };
 
 export const projectsEn: Record<string, ProjectText> = {
@@ -87,9 +94,14 @@ export const projectsEn: Record<string, ProjectText> = {
         title: "Stilo",
         tagline: "Fashion that thinks with you",
         description:
-            "An intelligent outfit management and clothing recommendation platform that combines color analysis, embedding-based recommendations, and an AI-powered image advisor.",
+            "An intelligent outfit management and clothing recommendation platform that combines color analysis, embedding-based recommendations, and an AI-powered image advisor. I also carried out its usability evaluation.",
         category: "Artificial intelligence · Mobile",
-        role: "UX/UI Design · Full-Stack Development",
+        role: "UX/UI Design · Full-Stack Development · Usability Evaluation",
+        publication: {
+            title: "Stilo: An Interactive Fashion Recommendation System Designed to Support Cognitive Load and Optimize Wardrobe Choices",
+            authors: "Danna Sandez, Fernando Haro, Hector Zatarain-Aceves and Karina Caro",
+            venue: "MexIHC 2026, 11th Mexican International Conference on Human-Computer Interaction · AMexIHC · Ensenada, B.C., October 27–30, 2026",
+        },
     },
     "nasa-space-apps": {
         title: "NASA Space Apps",
