@@ -1,14 +1,13 @@
 import "./globals.css";
-import { Playfair_Display, Instrument_Sans } from "next/font/google";
+import { Fraunces, Instrument_Sans } from "next/font/google";
 import { ThemeProvider } from "../components/ThemeProvider";
 import Footer from "./(components)/Footer";
 import Navbar from "./(components)/Navbar";
 
-const playfair = Playfair_Display({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  variable: "--font-playfair",
+  variable: "--font-fraunces",
   style: ["normal", "italic"],
-  weight: ["400", "500", "600", "700", "800", "900"],
 });
 
 const instrument = Instrument_Sans({
@@ -51,7 +50,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${playfair.variable} ${instrument.variable}`}
+      className={`${fraunces.variable} ${instrument.variable}`}
     >
       <body className="antialiased transition-colors duration-300">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>

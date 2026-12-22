@@ -1,276 +1,168 @@
 'use client'
-import CircularGallery from '@/components/CircularGallery'
-import SplitText from '@/components/SplitText'
-import WindowFrame from '@/components/WindowFrame'
-import MonoLabel from '@/components/MonoLabel'
-import StatusChip from '@/components/StatusChip'
-import Reveal from '@/components/Reveal'
-import Flower from '@/components/Flower'
-import GalleryModal from '@/components/GalleryModal'
-import Image from 'next/image'
-import { useTheme } from 'next-themes'
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
-import { galleryEvents, galleryEn, type GalleryEvent } from '@/data/gallery'
-import { useLang, useT, type Lang } from '@/lib/i18n'
+import { useCallback, useRef, useState } from "react";
+import Image from "next/image";
+import { motion, useScroll, useSpring } from "motion/react";
+import Bloom from "@/components/night/Bloom";
+import Heading from "@/components/night/Heading";
+import GalleryModal from "@/components/GalleryModal";
+import Flower from "@/components/Flower";
+import Leaf from "@/components/Leaf";
+import Reveal from "@/components/Reveal";
+import { galleryEvents, galleryEn, type GalleryEvent } from "@/data/gallery";
+import { useLang, useT } from "@/lib/i18n";
 
-const subscribe = () => () => {};
-const useMounted = () => useSyncExternalStore(subscribe, () => true, () => false);
+function Trajectory() {
+    const tr = useT();
+    const ref = useRef<HTMLOListElement>(null);
+    const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.8", "end 0.6"] });
+    const grow = useSpring(scrollYProgress, { stiffness: 80, damping: 22 });
 
-type Highlight = {
-    title: string;
-    org?: string;
-    meta?: string;
-    text?: string;
-    items?: string[];
-};
-
-const highlights: Record<Lang, Highlight[]> = {
-    en: [
+    const items = [
         {
-            title: "Software Engineering and Emerging Technologies",
-            org: "Universidad Autónoma de Baja California",
-            meta: "Graduate · Aug 2022 – May 2026 · Ensenada, B.C., Mexico",
+            title: tr("Software Engineering and Emerging Technologies", "Ingeniería en Software y Tecnologías Emergentes"),
+            meta: tr("Graduate · Aug 2022 – May 2026 · Ensenada, B.C., Mexico", "Egresada · ago. 2022 – may. 2026 · Ensenada, B.C., México"),
+            bullets: [] as string[],
         },
         {
-            title: "Systems Analyst",
-            org: "Universidad Autónoma de Baja California",
-            meta: "Internship contract · Feb 2025 – May 2026 · 1 yr 4 mo · Ensenada, B.C., Mexico · Hybrid",
-            items: [
-                "Gathering and analysis of functional requirements for the development of institutional systems.",
-                "High-fidelity prototypes and UML diagrams to define user flows.",
-                "Technical documentation to ensure traceability and maintenance.",
+            title: tr("Systems Analyst", "Analista de Sistemas"),
+            meta: tr("Internship contract · Feb 2025 – May 2026 · 1 yr 4 mo · Hybrid", "Contrato de prácticas · feb. 2025 – may. 2026 · 1 año 4 meses · Híbrido"),
+            bullets: [
+                tr("Gathering and analysis of functional requirements for the development of institutional systems.", "Levantamiento y análisis de requerimientos funcionales para el desarrollo de sistemas institucionales."),
+                tr("High-fidelity prototypes and UML diagrams to define user flows.", "Diseño de prototipos de alta fidelidad y diagramas UML para definir flujos de usuario."),
+                tr("Technical documentation to ensure traceability and maintenance.", "Elaboración de documentación técnica para asegurar la trazabilidad y mantenimiento."),
             ],
         },
-       
-    ],
-    es: [
-        {
-            title: "Ingeniería en Software y Tecnologías Emergentes",
-            org: "Universidad Autónoma de Baja California",
-            meta: "Egresada · ago. 2022 – may. 2026 · Ensenada, B.C., México",
-        },
-        {
-            title: "Analista de Sistemas",
-            org: "Universidad Autónoma de Baja California",
-            meta: "Contrato de prácticas · feb. 2025 – may. 2026 · 1 año 4 meses · Ensenada, B.C., México · Híbrido",
-            items: [
-                "Levantamiento y análisis de requerimientos funcionales para el desarrollo de sistemas institucionales.",
-                "Diseño de prototipos de alta fidelidad y diagramas UML para definir flujos de usuario.",
-                "Elaboración de documentación técnica para asegurar la trazabilidad y mantenimiento.",
-            ],
-        },
-       
-    ],
-}
-
-const splitProps = {
-    tag: "span" as const,
-    delay: 45,
-    duration: 1.15,
-    ease: "power3.out",
-    splitType: "chars" as const,
-    from: { opacity: 0, y: 40 },
-    to: { opacity: 1, y: 0 },
-    threshold: 0.1,
-    rootMargin: "-100px",
-    textAlign: "left" as const,
-}
-
-export default function More() {
-    const { resolvedTheme } = useTheme()
-    const mounted = useMounted()
-    const tr = useT()
-    const lang = useLang()
-    const galleryTextColor = mounted && resolvedTheme === 'dark' ? '#f0a3b8' : '#c2185b'
-    const [selectedEvent, setSelectedEvent] = useState<GalleryEvent | null>(null)
-
-    const skills = [
-        tr("Analysis & design", "Análisis & diseño"),
-        "React",
-        "Next.js",
-        "TypeScript",
-        "UX / UI",
-        "Figma",
-    ]
-
-    const galleryItems = useMemo(
-        () =>
-            galleryEvents.map((event) => {
-                const localized = lang === "en" ? { ...event, ...galleryEn[event.id] } : event
-                return {
-                    image: event.image,
-                    text: localized.result
-                        ? `${localized.title} · ${localized.result}`
-                        : localized.title,
-                }
-            }),
-        [lang]
-    )
-
-    const handleItemClick = useCallback((index: number) => {
-        setSelectedEvent(galleryEvents[index] ?? null)
-    }, [])
-    const handleClose = useCallback(() => setSelectedEvent(null), [])
+    ];
 
     return (
-        <section
-            id="about"
-            className="relative overflow-hidden bg-background px-6 py-20 sm:px-10 sm:py-28 lg:px-8">
-            <div
-                aria-hidden="true"
-                className="drift pointer-events-none absolute -left-24 top-24 h-[40vh] w-[34vw] rounded-full bg-lilac/12 blur-[140px]"
-            />
-
-            <Image
-                src="/Lirio.png"
-                alt=""
-                aria-hidden="true"
-                width={1007}
-                height={977}
-                loading="eager"
-                className="pointer-events-none absolute -right-14 top-16 z-0 w-[34vw] max-w-[320px] opacity-[0.08]"
-            />
-            <Flower className="twinkle pointer-events-none absolute right-8 top-24 z-0 h-8 w-8 text-primary/50" />
-
-            <div className="relative mx-auto max-w-6xl">
-                <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-14">
-                    <div className="lg:col-span-7">
+        <div className="mx-auto mt-28 max-w-3xl">
+            <h3 className="text-center font-serif text-3xl italic text-foreground">{tr("How I grew", "Cómo he crecido")}</h3>
+            <ol ref={ref} className="relative mt-12 space-y-10 pl-16">
+                <motion.span aria-hidden="true" style={{ scaleY: grow }} className="absolute bottom-0 left-5 top-0 w-[3px] origin-top rounded-full bg-gradient-to-b from-secondary via-secondary to-primary" />
+                {items.map((item) => (
+                    <li key={item.title} className="relative">
+                        <motion.span
+                            aria-hidden="true"
+                            initial={{ scale: 0, rotate: -120 }}
+                            whileInView={{ scale: 1, rotate: 0 }}
+                            viewport={{ once: true, amount: 1 }}
+                            transition={{ type: "spring", stiffness: 120, damping: 12 }}
+                            className="absolute -left-16 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface"
+                        >
+                            <Flower className="h-6 w-6" />
+                            <Leaf className="absolute -right-5 top-6 h-5 w-5 rotate-45 text-secondary/70" />
+                        </motion.span>
                         <Reveal>
-                            <MonoLabel className="mb-5">{tr("About me", "Sobre mí")}</MonoLabel>
-
-                            <h2 key={lang} className="text-[2.2rem] font-black leading-[1.02] tracking-tight text-foreground sm:text-[3rem] md:text-[3.6rem] lg:text-[3.4rem]">
-                                <SplitText text={tr("Hi, I'm", "Hola, soy")} className="text-foreground" {...splitProps} />
-                                <br />
-                                <SplitText
-                                    text="Danna"
-                                    className="font-serif font-medium italic text-primary"
-                                    {...splitProps}
-                                />
-                                <SplitText text=" Sandez" className="text-foreground" {...splitProps} />
-                            </h2>
-
-                            <p className="mt-6 max-w-md text-[0.92rem] leading-relaxed text-foreground/60 sm:text-base">
-                                <strong className="font-semibold text-foreground">{tr("Software Engineer", "Ingeniera en Software")}</strong>{" "}
-                                {tr("with", "con")}{" "}
-                                <strong className="font-semibold text-foreground">{tr("over a year of experience", "más de un año de experiencia")}</strong>{" "}
-                                {tr("in analysis and design, I have developed web and mobile systems", "en análisis y diseño, he desarrollado sistemas web y móviles")}{" "}
-                                <strong className="font-semibold text-foreground">end-to-end</strong>.{" "}
-                                {tr("What I enjoy most about my career is understanding how people think and what they need when using a system, which is why I also have a strong interest in", "Y lo que más me gusta de mi carrera es entender cómo piensan y qué necesitan las personas que usan un sistema, es por eso que también tengo un gran interés en")}{" "}
-                                <strong className="font-semibold text-primary">{tr("usability evaluation", "evaluación de usabilidad")}</strong>.
-                            </p>
-                            <p className="mt-4 max-w-md text-[0.92rem] leading-relaxed text-foreground/60 sm:text-base">
-                                {tr("Outside of work, I love participating in", "Fuera del trabajo, me encanta participar en")}{" "}
-                                <strong className="font-semibold text-foreground">{tr("hackathons and competitive programming contests", "hackatones y concursos de programación competitiva")}</strong>
-                                {tr(": they are a great challenge for solving complex problems and keep learning.", ": son un buen reto para resolver problemas complejos y seguir aprendiendo.")}
-                            </p>
-
-                            <div className="mt-8 flex flex-wrap gap-2">
-                                {skills.map((skill) => (
-                                    <span
-                                        key={skill}
-                                        className="rounded-full border border-line bg-surface/60 px-3.5 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-foreground/55 transition-colors duration-200 hover:border-primary/40 hover:text-primary"
-                                    >
-                                        {skill}
-                                    </span>
-                                ))}
+                            <div className="rounded-3xl border border-line bg-surface/70 p-6 backdrop-blur transition-colors hover:border-primary/40">
+                                <h4 className="text-lg font-bold text-foreground">{item.title}</h4>
+                                <p className="mt-1 text-[0.82rem] font-semibold text-foreground/70">Universidad Autónoma de Baja California</p>
+                                <p className="mt-2 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-secondary">{item.meta}</p>
+                                {item.bullets.length > 0 && (
+                                    <ul className="mt-3 list-disc space-y-1 pl-4 text-[0.88rem] leading-relaxed text-foreground/60 marker:text-primary">
+                                        {item.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
+                                    </ul>
+                                )}
                             </div>
                         </Reveal>
-                    </div>
+                    </li>
+                ))}
+            </ol>
+        </div>
+    );
+}
 
-                    <div className="lg:col-span-5">
-                        <Reveal delay={0.1}>
-                            <div className="relative mx-auto w-full max-w-sm">
-                                <div
-                                    aria-hidden="true"
-                                    className="absolute -inset-2 rotate-[-1.5deg] rounded-[2.25rem] bg-secondary/40"
-                                />
-                                <div className="relative rounded-[2rem] bg-surface p-2 shadow-[0_30px_70px_-40px_rgba(42,28,34,0.5)]">
-                                    <div className="overflow-hidden rounded-[1.6rem]">
-                                        <Image
-                                            src="/me-2026.jpeg"
-                                            alt="Danna Sandez"
-                                            width={480}
-                                            height={560}
-                                            loading="eager"
-                                            className="h-[24rem] w-full object-cover object-top sm:h-[28rem]"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        </Reveal>
-                    </div>
-                </div>
+const tilts = [-6, 3, -2, 5, -4];
 
-                <Reveal className="mt-12" delay={0.12}>
-                    <WindowFrame
-                        title={tr("Career", "Trayectoria")}
-                        right={<StatusChip tone="lilac">{tr("ongoing", "en curso")}</StatusChip>}
-                        bodyClassName="divide-y divide-line/70"
-                    >
-                        {highlights[lang].map((item) => (
-                            <div
-                                key={item.title}
-                                className="group flex gap-5 px-5 py-6 transition-colors duration-200 hover:bg-foreground/[0.02] sm:gap-7 sm:px-6"
-                            >
-                                <Flower className="mt-0.5 h-5 w-5 shrink-0 text-primary/50 transition-colors duration-300 group-hover:text-primary" />
-                                <div>
-                                    <h3 className="text-base font-bold tracking-tight text-foreground sm:text-lg">
-                                        {item.title}
-                                    </h3>
-                                    {item.org && (
-                                        <p className="mt-0.5 text-[0.82rem] font-semibold text-foreground/70">
-                                            {item.org}
-                                        </p>
-                                    )}
-                                    {item.meta && (
-                                        <p className="mt-1 text-[0.68rem] font-medium uppercase tracking-[0.1em] text-foreground/40">
-                                            {item.meta}
-                                        </p>
-                                    )}
-                                    {item.text && (
-                                        <p className="mt-2 text-[0.88rem] leading-relaxed text-foreground/55 sm:text-[0.92rem]">
-                                            {item.text}
-                                        </p>
-                                    )}
-                                    {item.items && (
-                                        <ul className="mt-2 list-disc space-y-1 pl-4 text-[0.85rem] leading-relaxed text-foreground/55 marker:text-primary/60">
-                                            {item.items.map((bullet) => (
-                                                <li key={bullet}>{bullet}</li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                </div>
-                            </div>
+export default function More() {
+    const tr = useT();
+    const lang = useLang();
+    const [selected, setSelected] = useState<GalleryEvent | null>(null);
+    const close = useCallback(() => setSelected(null), []);
+
+    const skills = [tr("Analysis & design", "Análisis & diseño"), "React", "Next.js", "TypeScript", "UX / UI", "Figma"];
+
+    return (
+        <section id="about" className="night-sky relative overflow-hidden px-6 py-28 sm:px-10">
+            <Heading eyebrow={tr("About me", "Sobre mí")} title={tr("My", "Mis")} accent={tr("roots", "raíces")} />
+
+            <div className="mx-auto mt-20 grid max-w-6xl items-center gap-20 lg:grid-cols-2">
+                <Reveal>
+                    <div className="relative mx-auto w-full max-w-[360px]">
+                        <Bloom variant="lotus" tone="lilac" className="absolute -left-20 -top-16 w-48 opacity-80" />
+                        <Bloom variant="daisy" tone="gold" className="absolute -bottom-14 -right-14 z-10 w-36" />
+                        <div aria-hidden="true" className="orbit absolute -inset-7 rounded-t-[999px] rounded-b-[3rem] border border-dashed border-secondary/40" />
+                        <div className="relative overflow-hidden rounded-b-[2.5rem] rounded-t-[999px] border border-line bg-surface p-2">
+                            <Image src="/me-2026.jpeg" alt="Danna Sandez" width={690} height={920} className="aspect-[3/4] w-full rounded-b-[2rem] rounded-t-[999px] object-cover object-top" />
+                        </div>
+                    </div>
+                </Reveal>
+
+                <Reveal delay={0.1}>
+                    <h3 className="font-serif text-4xl font-light text-foreground sm:text-5xl">
+                        {tr("Hi, I'm ", "Hola, soy ")}<em className="text-glam pr-1">Danna</em>
+                    </h3>
+                    <p className="mt-6 leading-relaxed text-foreground/65">
+                        {tr(
+                            "Software Engineer with over a year of experience in analysis and design. I have developed web and mobile systems end-to-end. What I enjoy most about my career is understanding how people think and what they need when using a system, which is why I also have a strong interest in usability evaluation.",
+                            "Ingeniera en Software con más de un año de experiencia en análisis y diseño. He desarrollado sistemas web y móviles end-to-end. Lo que más me gusta de mi carrera es entender cómo piensan y qué necesitan las personas que usan un sistema, por eso también tengo un gran interés en la evaluación de usabilidad."
+                        )}
+                    </p>
+                    <p className="mt-4 leading-relaxed text-foreground/65">
+                        {tr(
+                            "Outside of work, I love participating in hackathons and competitive programming contests: they are a great challenge for solving complex problems and keep learning.",
+                            "Fuera del trabajo, me encanta participar en hackatones y concursos de programación competitiva: son un buen reto para resolver problemas complejos y seguir aprendiendo."
+                        )}
+                    </p>
+                    <ul className="mt-8 flex flex-wrap gap-2.5">
+                        {skills.map((skill) => (
+                            <li key={skill} className="group flex items-center gap-2 rounded-full border border-line bg-surface/60 px-4 py-2 text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-foreground/70 transition-all hover:-translate-y-1 hover:border-primary/60 hover:text-primary">
+                                <Flower className="h-3 w-3 transition-transform duration-500 group-hover:rotate-180" />
+                                {skill}
+                            </li>
                         ))}
-                    </WindowFrame>
+                    </ul>
                 </Reveal>
             </div>
 
-            <Reveal className="relative mx-auto mt-16 max-w-6xl sm:mt-20" delay={0.1}>
-                <WindowFrame
-                    title={tr("Gallery", "Galería")}
-                    right={
-                        <span className="text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-foreground/40">
-                            {tr("drag to explore", "desliza para explorar")}
-                        </span>
-                    }
-                >
-                    <div className="relative h-[46vh] min-h-[320px] max-h-[560px] lg:h-[600px]">
-                        <CircularGallery
-                            items={galleryItems}
-                            bend={1}
-                            textColor={galleryTextColor}
-                            borderRadius={0.05}
-                            scrollEase={0.05}
-                            scrollSpeed={2}
-                            font="italic 600 28px Playfair Display"
-                            onItemClick={handleItemClick}
-                        />
-                    </div>
-                </WindowFrame>
-            </Reveal>
+            <Trajectory />
 
-            <GalleryModal event={selectedEvent} onClose={handleClose} />
+            <div className="mx-auto mt-28 max-w-6xl">
+                <Heading
+                    eyebrow={tr("Gallery", "Galería")}
+                    title={tr("My", "Mi")}
+                    accent={tr("herbarium", "herbario")}
+                    text={tr("Moments I keep pressed between pages. Tap one to open it.", "Momentos que guardo prensados entre páginas. Toca uno para abrirlo.")}
+                />
+                <ul className="mt-16 flex flex-wrap items-start justify-center gap-x-6 gap-y-12">
+                    {galleryEvents.map((event, i) => {
+                        const copy = lang === "en" ? { ...event, ...galleryEn[event.id] } : event;
+                        return (
+                            <motion.li
+                                key={event.id}
+                                initial={{ opacity: 0, y: 80, rotate: 0 }}
+                                whileInView={{ opacity: 1, y: 0, rotate: tilts[i % tilts.length] }}
+                                whileHover={{ rotate: 0, scale: 1.08, y: -12, zIndex: 10 }}
+                                viewport={{ once: true, amount: 0.2 }}
+                                transition={{ type: "spring", stiffness: 110, damping: 14 }}
+                                className="relative w-[240px]"
+                            >
+                                <span aria-hidden="true" className="absolute -top-3 left-1/2 z-10 h-6 w-20 -translate-x-1/2 -rotate-3 bg-accent/50 backdrop-blur-sm" />
+                                <button type="button" onClick={() => setSelected(event)} className="block w-full cursor-pointer rounded-md bg-[#f7f0e3] p-3 pb-4 text-left shadow-[0_30px_50px_-25px_rgba(0,0,0,0.7)]">
+                                    <span className="relative block aspect-[4/5] overflow-hidden rounded-sm">
+                                        <Image src={event.image} alt={copy.title} fill sizes="240px" className="object-cover" />
+                                    </span>
+                                    <span className="mt-3 block font-serif text-lg italic text-[#2b1d20]">{copy.title}</span>
+                                    <span className="mt-0.5 block text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#8a5566]">
+                                        {copy.result ?? copy.subtitle}
+                                    </span>
+                                </button>
+                            </motion.li>
+                        );
+                    })}
+                </ul>
+            </div>
+
+            <GalleryModal event={selected} onClose={close} />
         </section>
-    )
+    );
 }

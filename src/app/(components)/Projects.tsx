@@ -1,236 +1,145 @@
 'use client'
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { motion, useScroll, useTransform, useReducedMotion } from "motion/react";
-import SplitText from "@/components/SplitText";
-import MonoLabel from "@/components/MonoLabel";
-import Reveal from "@/components/Reveal";
-import Flower from "@/components/Flower";
-import Leaf from "@/components/Leaf";
-import Meadow from "@/components/Meadow";
-import Pollinators from "@/components/Pollinators";
-import ProjectArch from "@/components/ProjectArch";
-import { cn } from "@/lib/utils";
+import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
+import Bloom, { type BloomVariant } from "@/components/night/Bloom";
+import Fireflies from "@/components/night/Fireflies";
+import Heading from "@/components/night/Heading";
 import { useLang, useT } from "@/lib/i18n";
-import { projects, projectsEn } from "@/data/projects";
+import { projects, projectsEn, type Project, type ProjectAccent } from "@/data/projects";
 
-const handleAnimationComplete = () => {};
+const variants: BloomVariant[] = ["peony", "star", "daisy", "lotus"];
+
+const glow: Record<ProjectAccent, string> = {
+    rose: "var(--color-primary)",
+    lilac: "var(--color-lilac)",
+    gold: "var(--color-accent)",
+    sage: "var(--color-secondary)",
+};
+
+const STACK_QUERY = "(min-width: 1024px) and (min-height: 700px)";
+
+function useStacked() {
+    return useSyncExternalStore(
+        (notify) => {
+            const media = window.matchMedia(STACK_QUERY);
+            media.addEventListener("change", notify);
+            return () => media.removeEventListener("change", notify);
+        },
+        () => window.matchMedia(STACK_QUERY).matches,
+        () => false
+    );
+}
+
+/** A glass bell jar holding the project's own flower. */
+function Cloche({ variant, project }: { variant: BloomVariant; project: Project }) {
+    return (
+        <div className="relative mx-auto flex h-[340px] w-full max-w-[300px] flex-col items-center sm:h-[400px]">
+            <div className="h-5 w-5 rounded-full border border-foreground/30 bg-foreground/10" />
+            <div className="relative -mt-1 w-full flex-1 overflow-hidden rounded-t-[999px] border border-b-0 border-foreground/25 bg-gradient-to-br from-foreground/[0.1] via-transparent to-foreground/[0.04]">
+                <div aria-hidden="true" className="drift absolute inset-x-8 top-16 h-40 rounded-full opacity-30 blur-[60px]" style={{ background: glow[project.accent] }} />
+                <Fireflies count={9} />
+                <svg viewBox="0 0 100 160" aria-hidden="true" className="absolute bottom-0 left-1/2 h-[55%] -translate-x-1/2 text-secondary">
+                    <path d="M50 160 C40 110 62 70 50 0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                    <path d="M49 120 C20 118 10 96 12 82 C36 84 48 100 49 120Z M51 92 C78 90 90 70 88 54 C64 58 52 72 51 92Z" fill="currentColor" opacity="0.75" />
+                </svg>
+                <div className="absolute inset-x-6 top-10 transition-transform duration-700 group-hover:rotate-12 group-hover:scale-110">
+                    <Bloom variant={variant} tone={project.accent} className="w-full" />
+                </div>
+                <div aria-hidden="true" className="absolute left-5 top-14 h-40 w-2 rounded-full bg-white/20 blur-[2px]" />
+            </div>
+            <div className="h-7 w-[112%] rounded-[50%/100%_100%_0_0] border border-foreground/20 bg-surface" />
+            <div className="h-4 w-[104%] rounded-b-2xl bg-foreground/10" />
+        </div>
+    );
+}
+
+interface CardProps {
+    project: Project;
+    index: number;
+    progress: MotionValue<number>;
+    stacked: boolean;
+}
+
+function Specimen({ project, index, progress, stacked }: CardProps) {
+    const tr = useT();
+    const lang = useLang();
+    const copy = lang === "en" ? { ...project, ...projectsEn[project.slug] } : project;
+    const total = projects.length;
+    const scale = useTransform(progress, [index / total, 1], [1, 1 - (total - 1 - index) * 0.045]);
+
+    return (
+        <li className="lg:[@media(min-height:700px)]:sticky" style={{ top: `${96 + index * 24}px` }}>
+            <motion.article
+                style={{ scale: stacked ? scale : 1, transformOrigin: "top center" }}
+                initial={{ opacity: 0, y: 70 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                className="group relative grid items-center gap-8 overflow-hidden rounded-[2.5rem] border border-line bg-surface p-6 shadow-[0_-20px_60px_-40px_rgba(0,0,0,0.8)] sm:p-10 lg:grid-cols-[0.8fr_1.2fr]"
+            >
+                <span aria-hidden="true" className="pointer-events-none absolute -right-4 -top-10 font-serif text-[11rem] italic leading-none text-foreground/[0.04]">
+                    0{index + 1}
+                </span>
+
+                <div className={index % 2 ? "lg:order-2" : undefined}>
+                    <Cloche variant={variants[index % variants.length]} project={project} />
+                </div>
+
+                <div className="relative">
+                    <div className="flex flex-wrap items-center gap-3 text-[0.6rem] font-semibold uppercase tracking-[0.22em] text-foreground/50">
+                        <span className="rounded-full border border-line px-3 py-1.5">{tr("Specimen", "Espécimen")} N.º 0{index + 1}</span>
+                        <span>{copy.category} · {copy.year}</span>
+                        {copy.highlight && <span className="rounded-full bg-accent px-3 py-1.5 text-background">★ {copy.highlight}</span>}
+                    </div>
+                    <h3 className="mt-5 font-serif text-4xl font-light text-foreground sm:text-6xl">{copy.title}</h3>
+                    <p className="mt-2 font-serif text-xl italic" style={{ color: glow[project.accent] }}>{copy.tagline}</p>
+                    <p className="mt-4 max-w-xl text-[0.93rem] leading-relaxed text-foreground/60">{copy.description}</p>
+                    <ul className="mt-5 flex flex-wrap gap-2">
+                        {copy.stack.map((tech) => (
+                            <li key={tech} className="rounded-full border border-line bg-background/50 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-foreground/65">{tech}</li>
+                        ))}
+                    </ul>
+                    <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
+                        <p className="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-foreground/45">{copy.role}</p>
+                        <Link href={copy.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-3 text-[0.78rem] font-semibold text-background transition-colors hover:bg-primary">
+                            {tr("View project", "Ver proyecto")} <span aria-hidden="true">↗</span>
+                        </Link>
+                    </div>
+                </div>
+            </motion.article>
+        </li>
+    );
+}
 
 export default function Projects() {
     const tr = useT();
-    const lang = useLang();
-    const vineRef = useRef<HTMLDivElement>(null);
-    const { scrollYProgress } = useScroll({
-        target: vineRef,
-        offset: ["start 0.85", "end 0.55"],
-    });
-    const vineScale = useTransform(scrollYProgress, [0, 1], [0.02, 1]);
-    const reduceMotion = useReducedMotion();
+    const ref = useRef<HTMLOListElement>(null);
+    const stacked = useStacked();
+    const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
     return (
-        <section
-            id="projects"
-            className="relative overflow-hidden bg-background-secondary/40 px-6 py-20 sm:px-10 sm:py-28 lg:px-8 lg:py-28"
-        >
-            <div
-                aria-hidden="true"
-                className="drift pointer-events-none absolute -right-24 top-24 h-[40vh] w-[36vw] rounded-full bg-primary/10 blur-[140px]"
+        <section id="projects" className="relative bg-background px-4 py-28 sm:px-10">
+            <Heading
+                eyebrow={tr("Projects", "Proyectos")}
+                title={tr("The", "El")}
+                accent={tr("greenhouse", "invernadero")}
+                text={tr(
+                    "Each project is a specimen I grew, from the first analysis to the last interface detail.",
+                    "Cada proyecto es un espécimen que cultivé, desde el primer análisis hasta el último detalle de interfaz."
+                )}
             />
 
-            <Image
-                src="/Lirio.png"
-                alt=""
-                aria-hidden="true"
-                width={1007}
-                height={977}
-                className="pointer-events-none absolute -right-12 top-8 z-0 w-[30vw] max-w-[300px] opacity-[0.08]"
-            />
+            <ol ref={ref} className="mx-auto mt-16 max-w-6xl space-y-10">
+                {projects.map((project, i) => (
+                    <Specimen key={project.slug} project={project} index={i} progress={scrollYProgress} stacked={stacked} />
+                ))}
+            </ol>
 
-            <Meadow />
-            <Pollinators />
-
-            <div className="relative mx-auto max-w-5xl">
-                <div className="mb-14 flex flex-col gap-6 border-b border-line pb-10 lg:flex-row lg:items-end lg:justify-between">
-                    <Reveal>
-                        <MonoLabel className="mb-5">{tr("Projects", "Proyectos")}</MonoLabel>
-                        <h2 key={lang} className="text-[2.2rem] font-black leading-[1.02] tracking-tight text-foreground sm:text-[3rem] md:text-[3.6rem] lg:text-[4rem]">
-                            <SplitText
-                                text={tr("Systems that", "Sistemas que")}
-                                className="text-foreground"
-                                tag="span"
-                                delay={45}
-                                duration={1.15}
-                                ease="power3.out"
-                                splitType="chars"
-                                from={{ opacity: 0, y: 40 }}
-                                to={{ opacity: 1, y: 0 }}
-                                threshold={0.1}
-                                rootMargin="-100px"
-                                textAlign="left"
-                                onLetterAnimationComplete={handleAnimationComplete}
-                            />
-                            <br />
-                            <SplitText
-                                text={tr("come alive.", "cobran vida.")}
-                                className="font-serif font-medium italic text-primary"
-                                tag="span"
-                                delay={45}
-                                duration={1.15}
-                                ease="power3.out"
-                                splitType="chars"
-                                from={{ opacity: 0, y: 40 }}
-                                to={{ opacity: 1, y: 0 }}
-                                threshold={0.1}
-                                rootMargin="-100px"
-                                textAlign="left"
-                                onLetterAnimationComplete={handleAnimationComplete}
-                            />
-                        </h2>
-                    </Reveal>
-
-                    <Reveal delay={0.15}>
-                        <p className="max-w-sm text-[0.92rem] leading-relaxed text-foreground/55 lg:text-right">
-                            {tr(
-                                "A vine of projects I have grown, from initial analysis to interface detail.",
-                                "Una enredadera de proyectos que he cultivado, del análisis inicial al detalle de interfaz."
-                            )}
-                        </p>
-                    </Reveal>
-                </div>
-
-                <div ref={vineRef} className="relative mt-12">
-                    <motion.div
-                        aria-hidden="true"
-                        style={{ scaleY: reduceMotion ? 1 : vineScale }}
-                        className="absolute bottom-2 left-[19px] top-2 w-[2px] origin-top rounded-full bg-secondary/35 lg:left-1/2 lg:-ml-px"
-                    />
-
-                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block">
-                        <Leaf className="absolute left-1/2 top-[5%] h-4 w-4 -translate-x-[2.75rem] -rotate-[55deg] text-secondary/30" />
-                        <Leaf className="absolute left-1/2 top-[11%] h-3 w-3 translate-x-[2rem] rotate-[55deg] text-secondary/25" />
-                        <Leaf className="absolute left-1/2 top-[19%] h-4 w-4 -translate-x-[3.25rem] -rotate-[65deg] text-secondary/35" />
-                        <Leaf className="absolute left-1/2 top-[26%] h-3 w-3 translate-x-[2.5rem] rotate-[60deg] text-secondary/25" />
-                        <Leaf className="absolute left-1/2 top-[35%] h-3.5 w-3.5 -translate-x-[2.5rem] -rotate-[50deg] text-secondary/30" />
-                        <Leaf className="absolute left-1/2 top-[43%] h-4 w-4 translate-x-[3rem] rotate-[65deg] text-secondary/35" />
-                        <Leaf className="absolute left-1/2 top-[52%] h-3 w-3 -translate-x-[2.25rem] -rotate-[60deg] text-secondary/25" />
-                        <Leaf className="absolute left-1/2 top-[60%] h-3.5 w-3.5 translate-x-[2.75rem] rotate-[50deg] text-secondary/30" />
-                        <Leaf className="absolute left-1/2 top-[69%] h-4 w-4 -translate-x-[3rem] -rotate-[65deg] text-secondary/35" />
-                        <Leaf className="absolute left-1/2 top-[78%] h-3 w-3 translate-x-[2.25rem] rotate-[60deg] text-secondary/25" />
-                        <Leaf className="absolute left-1/2 top-[87%] h-3.5 w-3.5 -translate-x-[2.5rem] -rotate-[50deg] text-secondary/30" />
-                        <Leaf className="absolute left-1/2 top-[94%] h-3 w-3 translate-x-[2.75rem] rotate-[60deg] text-secondary/25" />
-                    </div>
-
-                    <ol className="relative space-y-14 lg:space-y-20">
-                        {projects.map((project, i) => {
-                            const isLeft = i % 2 === 0;
-                            const copy = lang === "en" ? { ...project, ...projectsEn[project.slug] } : project;
-                            return (
-                                <li
-                                    key={project.slug}
-                                    className="relative lg:grid lg:grid-cols-2 lg:items-center lg:gap-x-20"
-                                >
-                                    <div className="absolute left-5 top-10 z-10 lg:left-1/2 lg:top-1/2 lg:-mt-5">
-                                        <motion.span
-                                            className="-ml-5 relative flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface shadow-[0_10px_24px_-14px_rgba(42,28,34,0.5)]"
-                                            initial={{ scale: 0.5, opacity: 0, rotate: -20 }}
-                                            whileInView={{ scale: 1, opacity: 1, rotate: 0 }}
-                                            viewport={{ once: true, amount: 0.7 }}
-                                            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                                        >
-                                            <Flower className="h-5 w-5" />
-                                            <Leaf className="absolute -right-6 top-1/2 h-4 w-4 rotate-45 text-secondary/45" />
-                                            <Leaf className="absolute -left-7 top-[36%] hidden h-5 w-5 -rotate-45 text-secondary/50 lg:block" />
-                                            <Leaf className="absolute -right-8 top-[64%] hidden h-5 w-5 rotate-[60deg] text-secondary/40 lg:block" />
-                                        </motion.span>
-                                    </div>
-
-                                    <div
-                                        className={cn(
-                                            "pl-14 lg:pl-0",
-                                            isLeft ? "lg:col-start-1 lg:pr-12" : "lg:col-start-2 lg:pl-12"
-                                        )}
-                                    >
-                                        <Reveal delay={(i % 2) * 0.08}>
-                                            <ProjectArch project={project} title={copy.title} index={i} />
-                                        </Reveal>
-                                    </div>
-
-                                    <div
-                                        className={cn(
-                                            "mt-8 pl-14 lg:mt-0 lg:row-start-1 lg:pl-0",
-                                            isLeft ? "lg:col-start-2 lg:pl-12" : "lg:col-start-1 lg:pr-12"
-                                        )}
-                                    >
-                                        <Reveal delay={0.12}>
-                                            <div className="max-w-md">
-                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                                                    <span className="inline-flex items-center gap-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-foreground/45">
-                                                        <Flower className="h-3 w-3 text-primary/60" />
-                                                        {copy.category}
-                                                    </span>
-                                                    <span className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-foreground/30">
-                                                        {copy.year}
-                                                    </span>
-                                                    {copy.highlight && (
-                                                        <span className="inline-flex items-center gap-1 rounded-md border border-accent/50 bg-accent/10 px-2 py-0.5 text-[0.55rem] font-bold uppercase tracking-[0.12em] text-foreground">
-                                                            <Flower className="h-3 w-3" />
-                                                            {copy.highlight}
-                                                        </span>
-                                                    )}
-                                                </div>
-
-                                                <h3 className="mt-3 font-serif text-3xl font-medium italic text-foreground sm:text-4xl">
-                                                    {copy.title}
-                                                </h3>
-                                                <p className="mt-3 text-[0.92rem] leading-relaxed text-foreground/60">
-                                                    {copy.description}
-                                                </p>
-
-                                                <div className="mt-4 flex flex-wrap gap-1.5">
-                                                    {copy.stack.map((tech) => (
-                                                        <span
-                                                            key={tech}
-                                                            className="rounded-full border border-secondary/25 bg-surface/45 px-2.5 py-0.5 text-[0.58rem] font-semibold uppercase tracking-[0.08em] text-foreground/60"
-                                                        >
-                                                            {tech}
-                                                        </span>
-                                                    ))}
-                                                </div>
-
-                                                <p className="mt-4 text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-foreground/45">
-                                                    {copy.role}
-                                                </p>
-
-                                                <Link
-                                                    href={copy.href}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="mt-5 inline-flex items-center gap-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-primary transition-colors duration-200 hover:text-secondary"
-                                                >
-                                                    {tr("View project", "Ver proyecto")}
-                                                    <span aria-hidden="true">↗</span>
-                                                </Link>
-                                            </div>
-                                        </Reveal>
-                                    </div>
-                                </li>
-                            );
-                        })}
-                    </ol>
-                </div>
-
-                <Reveal className="relative mt-16 flex justify-center" delay={0.1}>
-                    <Link
-                        href="https://github.com/dannasndz"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-background/60 px-6 py-3 text-[0.85rem] font-semibold text-primary transition-colors duration-200 hover:border-primary/60 hover:bg-primary/5"
-                    >
-                        {tr("See more on GitHub", "Ver más en GitHub")}
-                        <span aria-hidden="true">→</span>
-                    </Link>
-                </Reveal>
+            <div className="mt-16 flex justify-center">
+                <Link href="https://github.com/dannasndz" target="_blank" rel="noreferrer" className="rounded-full border border-primary/40 px-6 py-3 text-[0.85rem] font-semibold text-primary transition-colors hover:bg-primary/10">
+                    {tr("See more on GitHub", "Ver más en GitHub")} →
+                </Link>
             </div>
         </section>
     );
