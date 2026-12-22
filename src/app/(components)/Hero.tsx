@@ -54,10 +54,10 @@ export default function Hero() {
 
                 <h1 className="mt-5 font-serif leading-none tracking-[-0.02em] text-foreground">
                     <motion.span {...rise(0.45)} className="block text-[12vw] lg:text-[min(9.4vw,15.1vh)]">
-                        {tr("Software that takes", "Software que echa")}
+                        {tr("Software that", "Software que")}
                     </motion.span>
                     <motion.span {...rise(0.7, 90)} className="block pr-[0.04em] text-[31vw] italic leading-[0.95] text-primary sm:text-[26vw] lg:text-[min(16.7vw,26.7vh)]">
-                        {tr("root.", "raíces.")}
+                        {tr("blooms.", "florece.")}
                     </motion.span>
                 </h1>
 
